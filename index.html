@@ -83,43 +83,77 @@
 <div id="briefing" class="tab"><div class="card"><span class="tag">PHANTOM · PRIVATE BOARD</span><h2>ORI Notizen</h2><p>Speichere Ideen, Story-Hinweise und interne Projekt-Memos auf diesem Gerät.</p><form id="noteForm" class="agentForm"><input id="noteTitle" placeholder="Titel" required maxlength="70"><textarea id="noteBody" placeholder="Notiz..." required maxlength="1200" style="min-height:110px;resize:vertical;grid-column:1/-1;background:#050b12;border:1px solid #244656;color:var(--txt);border-radius:8px;padding:12px"></textarea><button class="btn">+ NOTIZ SPEICHERN</button></form></div><div class="grid" id="notesList"></div><div class="notice">Notizen werden lokal in diesem Browser gespeichert – nicht in einer sicheren Cloud.</div></div><div id="settings" class="tab"><div class="welcome"><div class="eyebrow">PERSONAL CONTROL</div><h1>Meine <span style="color:var(--c)">Einstellungen</span></h1><p>Lege deinen persönlichen ORI-Zugangscode fest oder ändere ihn.</p></div><div class="card" style="max-width:620px"><span class="tag">ACCOUNT · <span id="settingsAgentName">AGENT</span></span><h2>Persönlicher Zugangscode</h2><p id="codeStatus" style="color:var(--muted)">Noch kein persönlicher Code eingerichtet.</p><form id="personalCodeForm" class="agentForm" style="grid-template-columns:1fr"><input id="newPersonalCode" type="password" minlength="4" maxlength="40" placeholder="Neuen Code eingeben" required autocomplete="new-password"><input id="confirmPersonalCode" type="password" minlength="4" maxlength="40" placeholder="Code wiederholen" required autocomplete="new-password"><button class="btn">CODE SPEICHERN</button></form><div class="notice">Demo-Version: Der Code wird nur in diesem Browser gespeichert. Für echte Kontosicherheit brauchen wir später einen Server mit sicherer Anmeldung.</div></div></div><div id="tracker" class="tab"><div class="welcome"><div class="eyebrow">PERSONNEL STATUS · MANUAL TRACKER</div><h1>Agent <span style="color:var(--c)">Tracker</span></h1><p>Verwalte die Status deiner Agenten in der ORI-Übersicht.</p></div><div class="grid" id="trackerStats"></div><div class="agentForm"><input id="trackerSearch" placeholder="Agent suchen…"><select id="trackerFilter"><option value="all">Alle Status</option><option>Verfügbar</option><option>Training</option><option>Pause</option><option>Offline</option></select></div><div class="radarLayout"><div class="radarScreen" id="radarScreen"><div class="radarGrid"><div class="radarSweep"></div><div class="radarRing ringA"></div><div class="radarRing ringB"></div><div class="radarRing ringC"></div><div class="radarCross crossH"></div><div class="radarCross crossV"></div><div class="radarCenter"></div><div id="radarMarkers"></div></div><div class="radarReadout">ORI RADAR // SIMULATION <span>● SCAN ACTIVE</span></div></div><div class="radarInfo card" id="radarInfo"><span class="tag">AGENT SIGNAL</span><h2>Wähle einen Marker</h2><p>Klicke einen Agenten auf dem Radar, um sein Profil zu sehen.</p></div></div><div class="grid" id="trackerList"></div><div class="notice">Status werden in diesem Browser gespeichert.</div></div><div id="smart" class="tab"><div class="welcome"><div class="eyebrow">DEVICE CONTROL · SMART LIFE</div><h1>Smart <span style="color:var(--c)">Home</span></h1><p>Geräteübersicht für deine Smart-Life-Steckdose.</p></div><div class="grid"><article class="card"><span class="tag">DEVICE 01 · SMART LIFE</span><h2>Lampe</h2><p>WLAN-Steckdose · verbunden mit Smart Life</p><div class="rank" id="plugStatus" style="font-size:25px;margin:18px 0">STATUS NICHT ABGEGLICHEN</div><div class="notice">Diese Anzeige ist momentan nur eine manuelle Notiz. ORI liest den echten Steckdosenstatus noch nicht aus und schaltet die Steckdose nicht.</div><div class="agentForm"><button class="btn" type="button" id="plugOn">IN SMART LIFE: EIN</button><button class="btn" type="button" id="plugOff">IN SMART LIFE: AUS</button></div><p id="plugUpdated" class="notice">Bitte gleiche die Anzeige nach einem Blick in Smart Life manuell ab.</p></article><article class="card"><span class="tag">VERBINDUNGSSTATUS</span><h3>Smart Life</h3><div class="rank" style="font-size:22px">NICHT VERKNÜPFT</div><p>Für eine echte Verbindung brauchen wir später eine unterstützte Tuya-Schnittstelle und eine sichere Einrichtung.</p></article></div></div><div id="drones" class="tab"><div class="welcome"><div class="eyebrow">FLIGHT SYSTEM · SIMULATION ONLY</div><h1>Drohnen-<span style="color:var(--c)">Zentrale</span></h1><p>Virtuelle Flugsteuerung im ORI-Netzwerk. Keine Verbindung zu echten Drohnen oder Geräten.</p></div><div id="droneAdmin" class="card phantom" style="display:none;margin-bottom:14px"><span class="tag">PHANTOM · RANG 00</span><h2>DRONENPÄSSE VERWALTEN</h2><p>Nur freigegebene Agenten können die virtuelle Drohne starten.</p><div id="dronePermissions"></div></div><div id="droneLocked" class="card" style="display:none"><span class="tag">ACCESS DENIED</span><h2>Keine Drohnenfreigabe</h2><p>Dein Agentenprofil besitzt noch keinen Drohnenpass. Bitte wende dich an Phantom.</p></div><div id="droneConsole" style="display:none"><div class="droneLayout"><div class="card"><div class="droneViewport" id="droneViewport"><div class="droneSky"></div><div class="droneHorizon"></div><div class="droneCity"><i style="--h:55%"></i><i style="--h:78%"></i><i style="--h:44%"></i><i style="--h:90%"></i><i style="--h:62%"></i><i style="--h:48%"></i><i style="--h:72%"></i></div><div class="droneGround"></div><div class="droneRoad"></div><div class="droneCrosshair"></div><div class="droneHud"><span id="droneFeedStatus">FEED · BEREIT</span><span>ORI-UAV / SIM-01<br>VIDEO · SIMULIERT</span></div></div><div class="droneStats"><div class="card"><span class="tag">HÖHE</span><strong id="droneAltitude">0 m</strong></div><div class="card"><span class="tag">TEMPO</span><strong id="droneSpeed">0 km/h</strong></div><div class="card"><span class="tag">AKKU</span><strong id="droneBattery">100%</strong></div></div></div><div class="card"><span class="tag">VIRTUELLE FERNSTEUERUNG</span><h3>Steuerung</h3><div class="droneControl"><div><p style="text-align:center;color:var(--muted);font-size:11px">JOYSTICK · RICHTUNG</p><div class="droneStick" id="droneStick"><div class="droneKnob" id="droneKnob"></div></div></div><div class="droneActions"><button id="droneUp">▲ STEIGEN</button><button id="droneDown">▼ SINKEN</button><button id="droneLeft">◀ LINKS</button><button id="droneRight">RECHTS ▶</button><button id="droneBrake" style="grid-column:span 2">▼ TEMPO VERRINGERN</button><button id="droneStart" class="primary" style="grid-column:span 2">▶ DROHNE STARTEN</button><button id="droneLand" class="warn" style="grid-column:span 2">■ LANDEN</button></div></div><div class="notice" id="droneHint">System bereit. Starte die Simulation, um die Steuerung zu testen.</div></div></div></div><div class="notice">Alle Bewegungen, Telemetriedaten und Kamerabilder sind erfunden und laufen ausschließlich innerhalb dieser ORI-Webseite.</div></div><div id="cameras" class="tab"><div class="welcome"><div class="eyebrow">VISUAL MONITORING · SIMULATIONS-MODUS</div><h1>Kamera-<span style="color:var(--c)">Zentrale</span></h1><p>Wähle einen ORI-Simulationskanal aus und sieh dir die jeweilige Szene an.</p></div><div class="cameraLayout"><div class="cameraMain card"><div class="cameraFeed" id="cameraFeed"><div class="cameraScene scene-hq" id="cameraScene"><span class="cameraOverlay">SIMULATION · KEIN ECHTES KAMERABILD</span><span class="sceneObject"></span><span class="sceneActor"></span><span class="sceneActor actorTwo"></span><span class="sceneCar"></span><span class="sceneBeacon"></span><span class="cameraTime" id="cameraTime">12:00:00</span></div></div><div class="cameraCommand"><button type="button" id="camPause">Ⅱ SZENE PAUSIEREN</button><button type="button" id="camNight">◐ NACHTSICHT</button><button type="button" id="camThermal">◉ WÄRMEBILD</button><button type="button" id="camFull">⛶ VOLLBILD</button></div><div class="cameraReadout"><span>FEED: <strong>SIMULIERT</strong></span><span id="cameraMotion">BEWEGUNG: ERKANNT</span><span id="cameraMode">MODUS: STANDARD</span></div><div class="cameraEvent" id="cameraEvent">EVENT · Bewegte Objekte in der simulierten Szene</div><div class="cameraDetails"><div><span class="tag" id="cameraTag">CAM 01</span><h2 id="cameraTitle">Hauptquartier</h2><p id="cameraDescription">Eingangsbereich · Simulierte Szene</p></div><span class="cameraLive">● SIMULIERT</span></div></div><div class="cameraList" id="cameraList"></div></div><div class="notice">Wichtig: Diese Kameraansichten sind rein fiktive Animationen für die ORI-Website. Sie greifen nicht auf echte Kameras, Geräte oder fremde Räume zu.</div></div><footer><span>ORI // SECRET NETWORK</span><span>PHANTOM · RANK 00</span><button class="ghost" id="logout" style="margin:0">PORTAL SCHLIESSEN</button></footer></main></section>
 <div id="messagePopup" style="display:none;position:fixed;inset:0;z-index:99;background:#020910df;align-items:center;justify-content:center;padding:18px"><div class="card" style="width:min(520px,100%);border:1px solid var(--c);box-shadow:0 0 35px #00d9ff55"><span class="tag">ORI · INCOMING MESSAGE</span><h2 id="popupTitle" style="color:var(--c)"></h2><p id="popupFrom" style="color:var(--muted)"></p><div id="popupBody" style="white-space:pre-wrap;line-height:1.6"></div><button class="btn full" id="closeMessagePopup" style="margin-top:22px">NACHRICHT SCHLIESSEN</button></div></div><script>
 
-/* Reliable drone simulation interaction: independent of the dashboard handlers */
+
+/* ORI drone: lightweight perspective 3D scene, rendered locally for iPad Safari */
+#droneViewport{position:relative;overflow:hidden;background:#071722}
+#droneViewport>canvas.droneWorld3D{position:absolute;inset:0;width:100%;height:100%;display:block}
+#droneViewport>.droneSky,#droneViewport>.droneHorizon,#droneViewport>.droneCity,#droneViewport>.droneGround,#droneViewport>.droneRoad{display:none!important}
+#droneViewport>.droneCrosshair,#droneViewport>.droneHud{z-index:4;pointer-events:none}
+
+
+/* Reliable drone simulation interaction with a real-time perspective-rendered 3D scene */
 (()=>{
- let active=false, dx=0, dy=0, altitude=0, speed=0, battery=100;
+ let active=false, camX=0, camZ=0, yaw=0, altitude=0, speed=0, battery=100, last=0;
  const viewport=document.getElementById('droneViewport');
+ if(!viewport)return;
  const feed=document.getElementById('droneFeedStatus');
  const h=document.getElementById('droneAltitude'),v=document.getElementById('droneSpeed'),b=document.getElementById('droneBattery'),hint=document.getElementById('droneHint');
- const paint=()=>{
-  if(!viewport)return;
-  viewport.classList.toggle('flying',active);
-  viewport.style.setProperty('--cam-x',dx+'px');
-  viewport.style.setProperty('--cam-y',dy+'px');
-  viewport.style.setProperty('--cam-zoom',String(1+Math.min(altitude,80)/500));
-  if(feed)feed.textContent=active?'● FEED · LIVE SIMULATION':'FEED · BEREIT';
-  if(h)h.textContent=Math.round(altitude)+' m';
-  if(v)v.textContent=Math.round(speed)+' km/h';
-  if(b)b.textContent=Math.round(battery)+'%';
-  if(hint)hint.textContent=active?'Flugsimulation aktiv · Kamerabild folgt der virtuellen Flugrichtung.':'Simulation bereit. Starte die virtuelle Drohne.';
+ const canvas=document.createElement('canvas');canvas.className='droneWorld3D';viewport.insertBefore(canvas,viewport.firstChild);
+ const ctx=canvas.getContext('2d');
+ let W=800,H=400,dpr=1;
+ function resize(){const r=viewport.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,1.5);W=Math.max(1,r.width);H=Math.max(1,r.height);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+ if(window.ResizeObserver)new ResizeObserver(resize).observe(viewport);else window.addEventListener('resize',resize);resize();
+ const buildings=[];
+ for(let z=18;z<180;z+=13){for(let side of [-1,1]){let x=side*(8+((z*7)%9));buildings.push({x,z,w:4+(z%3),h:5+((z*11+(side>0?7:0))%17),tone:(z+side*5)%3})}}
+ const project=(x,y,z)=>{
+  const dx=x-camX,dz=z-camZ,c=Math.cos(yaw),sn=Math.sin(yaw);
+  const xx=dx*c-dz*sn,zz=dx*sn+dz*c;
+  if(zz<1)return null;
+  const focal=H*.92, horizon=H*.48-(altitude*.42);
+  return {x:W/2+xx*focal/zz,y:horizon+(altitude*.055+1.7-y)*focal/zz,z:zz};
  };
+ function poly(points,fill,stroke){const ps=points.map(p=>project(...p));if(ps.some(p=>!p))return;ctx.beginPath();ctx.moveTo(ps[0].x,ps[0].y);ps.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
+ function draw(){
+  if(!ctx)return;
+  const horizon=H*.48-altitude*.42;
+  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#10283b');sky.addColorStop(.65,'#5a91a0');sky.addColorStop(1,'#b0c5b2');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#203d3c';ctx.beginPath();ctx.moveTo(0,horizon+8);ctx.lineTo(W*.2,horizon-45);ctx.lineTo(W*.38,horizon+3);ctx.lineTo(W*.62,horizon-25);ctx.lineTo(W,horizon+5);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+  poly([[-90,0,3],[90,0,3],[90,0,220],[-90,0,220]],'#23423f');
+  poly([[-3.3,.03,4],[3.3,.03,4],[18,.03,220],[-18,.03,220]],'#303b40');
+  for(let z=7;z<210;z+=9){poly([[-.09,.05,z],[.09,.05,z],[.16,.05,z+3],[-.16,.05,z+3]],'#d6d4a1')}
+  for(let x=-30;x<=30;x+=3){poly([[x,.04,5],[x+.08,.04,5],[x*3,.04,210],[x*3+.08,.04,210]],'#45605a')}
+  buildings.sort((a,b)=>b.z-a.z).forEach(o=>{
+   const x=o.x,w=o.w,hh=o.h,z=o.z;
+   poly([[x-w/2,0,z],[x+w/2,0,z],[x+w/2,hh,z],[x-w/2,hh,z]],o.tone===0?'#536d78':o.tone===1?'#435e6b':'#607984','#9ab5bb');
+   poly([[x+w/2,0,z],[x+w/2,0,z+3],[x+w/2,hh,z+3],[x+w/2,hh,z]],'#263f4c');
+   poly([[x-w/2,hh,z],[x+w/2,hh,z],[x+w/2,hh,z+3],[x-w/2,hh,z+3]],'#78919a');
+   for(let wy=2;wy<hh-1;wy+=3)for(let wx=x-w/2+.7;wx<x+w/2-.4;wx+=1.35){const p1=project(wx,wy,z-.025),p2=project(wx+.45,wy,z-.025);if(p1&&p2){ctx.fillStyle='#a8d6d5';ctx.globalAlpha=.65;ctx.fillRect(p1.x,p1.y,Math.max(1,p2.x-p1.x),Math.max(1,H*.012));ctx.globalAlpha=1}}
+  });
+  const vignette=ctx.createRadialGradient(W/2,H/2,H*.2,W/2,H/2,H*.8);vignette.addColorStop(0,'#0000');vignette.addColorStop(1,'#03101a88');ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
+ }
+ function paint(){
+  viewport.classList.toggle('flying',active);
+  if(feed)feed.textContent=active?'● FEED · 3D LIVE':'FEED · BEREIT';
+  if(h)h.textContent=Math.round(altitude)+' m';if(v)v.textContent=Math.round(speed)+' km/h';if(b)b.textContent=Math.round(battery)+'%';
+  if(hint)hint.textContent=active?'3D-Flugsimulation aktiv · Kameraperspektive folgt der Drohne.':'3D-Szene bereit. Starte die virtuelle Drohne.';
+  draw();
+ }
+ function frame(t){if(active){const dt=Math.min((t-last)/1000||0,.05);camZ+=speed*.055*dt;if(speed>0)battery=Math.max(0,battery-.018*dt);if(battery<=0)speed=0;paint()}last=t;requestAnimationFrame(frame)}
  document.addEventListener('click',e=>{
-  const id=e.target.closest('button')?.id;
-  if(id==='droneStart'){
-   if(typeof hasDronePass==='function'&&!hasDronePass())return;
-   e.stopImmediatePropagation();active=true;altitude=Math.max(altitude,8);speed=Math.max(speed,12);dx=-14;dy=-7;paint();
-  } else if(id==='droneLand'){
-   e.stopImmediatePropagation();active=false;altitude=0;speed=0;dx=0;dy=0;paint();
-  } else if(id==='droneBrake'&&active){
-   e.stopImmediatePropagation();speed=Math.max(0,speed-5);battery=Math.max(0,battery-0.2);paint();
-  } else if(active&&['droneUp','droneDown','droneLeft','droneRight'].includes(id)){
+  const btn=e.target.closest('button');if(!btn)return;const id=btn.id;
+  if(id==='droneStart'){if(typeof hasDronePass==='function'&&!hasDronePass())return;e.stopImmediatePropagation();active=true;altitude=Math.max(altitude,8);speed=Math.max(speed,12);camZ=0;paint()}
+  else if(id==='droneLand'){e.stopImmediatePropagation();active=false;altitude=0;speed=0;paint()}
+  else if(id==='droneBrake'&&active){e.stopImmediatePropagation();speed=Math.max(0,speed-5);paint()}
+  else if(active&&['droneUp','droneDown','droneLeft','droneRight'].includes(id)){
    e.stopImmediatePropagation();
-   if(id==='droneUp'){altitude=Math.min(120,altitude+6);dy-=12}
-   if(id==='droneDown'){altitude=Math.max(0,altitude-6);dy+=12}
-   if(id==='droneLeft'){dx+=24;speed=Math.min(55,speed+3)}
-   if(id==='droneRight'){dx-=24;speed=Math.min(55,speed+3)}
-   battery=Math.max(0,battery-1);paint();
+   if(id==='droneUp')altitude=Math.min(120,altitude+6);
+   if(id==='droneDown')altitude=Math.max(0,altitude-6);
+   if(id==='droneLeft'){yaw-=.13;camX-=1.8}
+   if(id==='droneRight'){yaw+=.13;camX+=1.8}
+   paint();
   }
  },true);
- paint();
+ paint();requestAnimationFrame(frame);
 })();
 
 const ids=['entry','gate','loading','dashboard'];function show(id){ids.forEach(x=>{const el=document.getElementById(x);el.classList.toggle('active',x===id);if(x==='dashboard')el.style.display=x===id?'block':'none'})}
