@@ -70,7 +70,16 @@
 .dronePermission button{border:1px solid #28748a;background:#0b2936;color:#aef6ff;border-radius:6px;padding:8px 10px}
 .dronePermission button.allowed{border-color:#4edfae;color:#70ffc2}
 @media(max-width:760px){.droneLayout{grid-template-columns:1fr}.droneViewport{min-height:260px}.droneControl{grid-template-columns:1fr 1fr}}
-body:has(#gate:target) #entry{display:none!important}#gate:target{display:flex!important}.logoBtn{text-decoration:none}</style></head><body>
+body:has(#gate:target) #entry{display:none!important}#gate:target{display:flex!important}.logoBtn{text-decoration:none}
+/* ORI drone: lightweight perspective 3D scene, rendered locally for iPad Safari */
+#droneViewport{position:relative;overflow:hidden;background:#071722}
+#droneViewport>canvas.droneWorld3D{position:absolute;inset:0;width:100%;height:100%;display:block}
+#droneViewport>.droneSky,#droneViewport>.droneHorizon,#droneViewport>.droneCity,#droneViewport>.droneGround,#droneViewport>.droneRoad{display:none!important}
+#droneViewport>.droneCrosshair,#droneViewport>.droneHud{z-index:4;pointer-events:none}
+
+
+/* Reliable drone simulation interaction with a real-time perspective-rendered 3D scene */
+</style></head><body>
 <section id="entry" class="screen active entry"><a id="open" class="logoBtn" href="#gate" aria-label="ORI Portal öffnen"><span class="logo">ORI</span></a><div class="caption">OBSCURE · RESOLVE · INITIATE</div><div class="hint">TIPPE AUF DAS EMBLEM</div></section>
 <section id="gate" class="screen entry"><div class="loginPanel"><div class="loginTop"><div class="eyebrow">ORI // AGENT LOGIN</div><div class="loginName" id="loginSelectedName">PHANTOM</div><div class="loginRank" id="loginSelectedRank">RANG 00 · FOUNDER</div></div><div class="loginDivider"></div><div class="loginBottom"><div class="loginPrompt">AGENT AUSWÄHLEN</div><input id="loginPersonalCode" type="password" class="input" style="max-width:360px;display:block;margin:0 auto 18px" placeholder="Dein persönlicher Code (falls eingerichtet)" autocomplete="current-password"><div class="agentLinkLine" id="loginAgentChoices"></div><button class="btn full" id="agentLoginButton" type="button">ALS AGENT ANMELDEN</button><button class="ghost" id="back">← Zurück</button><div class="loginFoot">ORI NETWORK · IDENTITÄT AUSWÄHLEN</div></div></div></section>
 <section id="loading" class="screen entry"><div class="loading"><div class="eyebrow">ORI NETWORK</div><h2>ACCESS ACCEPTED</h2><p>Hauptquartier wird geladen…</p><div class="bar"><span></span></div></div></section>
@@ -84,14 +93,6 @@ body:has(#gate:target) #entry{display:none!important}#gate:target{display:flex!i
 <div id="messagePopup" style="display:none;position:fixed;inset:0;z-index:99;background:#020910df;align-items:center;justify-content:center;padding:18px"><div class="card" style="width:min(520px,100%);border:1px solid var(--c);box-shadow:0 0 35px #00d9ff55"><span class="tag">ORI · INCOMING MESSAGE</span><h2 id="popupTitle" style="color:var(--c)"></h2><p id="popupFrom" style="color:var(--muted)"></p><div id="popupBody" style="white-space:pre-wrap;line-height:1.6"></div><button class="btn full" id="closeMessagePopup" style="margin-top:22px">NACHRICHT SCHLIESSEN</button></div></div><script>
 
 
-/* ORI drone: lightweight perspective 3D scene, rendered locally for iPad Safari */
-#droneViewport{position:relative;overflow:hidden;background:#071722}
-#droneViewport>canvas.droneWorld3D{position:absolute;inset:0;width:100%;height:100%;display:block}
-#droneViewport>.droneSky,#droneViewport>.droneHorizon,#droneViewport>.droneCity,#droneViewport>.droneGround,#droneViewport>.droneRoad{display:none!important}
-#droneViewport>.droneCrosshair,#droneViewport>.droneHud{z-index:4;pointer-events:none}
-
-
-/* Reliable drone simulation interaction with a real-time perspective-rendered 3D scene */
 (()=>{
  let active=false, camX=0, camZ=0, yaw=0, altitude=0, speed=0, battery=100, last=0;
  const viewport=document.getElementById('droneViewport');
