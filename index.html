@@ -75,7 +75,7 @@ const keys={agents:'ori_agents_v3',codes:'ori_personal_codes_v1',messages:'ori_p
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback))}catch{return fallback}};
 const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
 let agents=read(keys.agents,[]),codes=read(keys.codes,{}),messages=read(keys.messages,[]),notes=read(keys.notes,[]),passes=read(keys.passes,{}),current='phantom',selected='phantom',drone={running:false,alt:0,battery:100};
-const identities=()=>[{id:'phantom',name:'PHANTOM',rank:'RANG 00 · FOUNDER'},...agents.map((a,i)=>({id:'agent_'+i,name:a.name,rank=(a.rank||'AGENT')+' · '+(a.role||'TEAM')}))];
+const identities=()=>[{id:'phantom',name:'PHANTOM',rank:'RANG 00 · FOUNDER'},...agents.map((a,i)=>({id:'agent_'+i,name:a.name,rank:(a.rank||'AGENT')+' · '+(a.role||'TEAM')}))];
 function toast(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');clearTimeout(window.oriToastTimer);window.oriToastTimer=setTimeout(()=>$('toast').classList.add('hidden'),2800)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function isPhantom(){return current==='phantom'}
