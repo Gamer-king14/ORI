@@ -19,6 +19,38 @@ main{min-width:0;padding:26px clamp(14px,3vw,42px) 60px}.page{display:none}.page
 @media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:relative;top:0;height:auto;border-right:0;border-bottom:1px solid #2c252b;padding:9px 12px}.sideLabel,.sideFoot{display:none}.nav{display:flex;overflow-x:auto;padding-bottom:2px}.nav button{width:auto;white-space:nowrap;flex:0 0 auto}.nav button.active{box-shadow:inset 0 -2px var(--red)}main{padding-top:20px}}
 @media(max-width:620px){.topbar{height:58px;padding:0 12px}.brand{font-size:16px}.live{display:none}.layout{min-height:calc(100vh - 58px)}.card,.card.half,.card.wide{grid-column:1/-1}.radarWrap{grid-template-columns:1fr}.islandMap{min-height:270px}.cameraGrid{grid-template-columns:1fr}.formGrid{grid-template-columns:1fr}.formGrid .fullField{grid-column:auto}.pageHead{align-items:flex-start}.entryHead{padding:34px 18px 24px}.entryBody{padding:20px}.userChip{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 
+
+/* ORI CAMERA SCENES + SIDEBAR VIEWPORT FIX */
+.sidebar{align-self:start;top:64px;height:calc(100dvh - 64px);max-height:calc(100dvh - 64px);overscroll-behavior:contain}
+.feed{min-width:0}
+.feedScene{height:clamp(145px,17vw,230px);position:relative;overflow:hidden;isolation:isolate;border-radius:2px;background:#101b20;color:#e7a0aa}
+.sceneSky{position:absolute;inset:0;background:linear-gradient(180deg,#172a34 0%,#26363a 55%,#111a20 100%)}
+.sceneHorizon{position:absolute;left:-5%;right:-5%;bottom:18%;height:28%;background:linear-gradient(180deg,#34444a,#182329);clip-path:polygon(0 60%,12% 35%,22% 55%,35% 12%,48% 48%,62% 20%,77% 58%,90% 30%,100% 55%,100% 100%,0 100%)}
+.sceneStructure{position:absolute;left:15%;right:15%;bottom:18%;height:38%;border-bottom:3px solid #71808855;background:repeating-linear-gradient(90deg,transparent 0 11%,#9daab01b 12% 13%),linear-gradient(180deg,transparent,#080e14aa)}
+.sceneObject{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);font-size:clamp(25px,3vw,42px);color:#f18a9a;text-shadow:0 0 14px #ff334d99}
+.sceneHud{position:absolute;left:9px;top:8px;font:8px ui-monospace,monospace;letter-spacing:1px;color:#ffabb5;background:#090d12a8;padding:4px 6px}
+.sceneTime{position:absolute;right:9px;top:8px;font:8px ui-monospace,monospace;color:#85e6b1}
+.scene-1 .sceneStructure{left:25%;right:25%;height:52%;bottom:17%;border:2px solid #77858a55;background:repeating-linear-gradient(90deg,transparent 0 24%,#b5c2c51c 25% 26%),linear-gradient(180deg,#36444a,#111a20)}
+.scene-1 .sceneHorizon{clip-path:polygon(0 75%,20% 35%,40% 65%,60% 22%,80% 58%,100% 40%,100% 100%,0 100%)}
+.scene-2 .sceneStructure{left:12%;right:12%;height:58%;bottom:17%;background:linear-gradient(90deg,transparent 0 8%,#64757b 8% 10%,transparent 10% 42%,#64757b 42% 45%,transparent 45% 88%,#64757b 88% 90%,transparent 90%),linear-gradient(180deg,#27373d,#111820);border:1px solid #91a0a044}
+.scene-2 .sceneObject{font-size:38px}
+.scene-3 .sceneSky{background:linear-gradient(180deg,#182b35,#34434a 70%,#1a252b)}
+.scene-3 .sceneHorizon{bottom:14%;height:34%;background:linear-gradient(180deg,#40535a,#202e34)}
+.scene-3 .sceneStructure{left:30%;right:30%;height:50%;bottom:17%;border:1px solid #9aadb055;background:repeating-linear-gradient(0deg,#91a7ad16 0 2px,transparent 2px 18px),linear-gradient(90deg,#253941,#506169,#253941)}
+.scene-4 .sceneSky{background:linear-gradient(180deg,#101820,#243039 65%,#0b1118)}
+.scene-4 .sceneHorizon{bottom:0;height:65%;background:repeating-linear-gradient(90deg,#64707812 0 2px,transparent 2px 42px),linear-gradient(180deg,#34434a,#11191f);clip-path:polygon(0 15%,100% 15%,100% 100%,0 100%)}
+.scene-4 .sceneStructure{left:8%;right:8%;bottom:18%;height:45%;border:1px solid #7e8d9344;background:repeating-linear-gradient(90deg,transparent 0 18%,#9ca9ad22 19% 20%)}
+.scene-5 .sceneSky{background:linear-gradient(180deg,#263a46,#62737a 65%,#1d3039)}
+.scene-5 .sceneHorizon{bottom:0;height:42%;background:linear-gradient(180deg,#42636a,#17343b);clip-path:polygon(0 25%,100% 0,100% 100%,0 100%)}
+.scene-5 .sceneStructure{left:8%;right:8%;bottom:22%;height:30%;background:linear-gradient(90deg,transparent 0 20%,#65777c 21% 23%,transparent 24% 76%,#65777c 77% 79%,transparent 80%),linear-gradient(180deg,#3b4d52,#18272c)}
+.scene-6 .sceneSky{background:radial-gradient(ellipse at center,#3d2730,#17232b 72%)}
+.scene-6 .sceneHorizon{left:18%;right:18%;bottom:12%;height:72%;border:2px solid #ef687b77;border-radius:50%;background:radial-gradient(ellipse at center,transparent 50%,#ff52651b 51% 55%,transparent 56%)}
+.scene-6 .sceneStructure{left:28%;right:28%;bottom:22%;height:46%;border:1px solid #ff778866;background:linear-gradient(180deg,#44232d88,#111820aa)}
+.scene-6 .sceneObject{font-size:48px;color:#ff8797}
+@media(min-width:901px){.sidebar{position:sticky;top:64px;height:calc(100dvh - 64px);max-height:calc(100dvh - 64px)}}
+@media(max-width:900px){.sidebar{position:relative;top:0;height:auto;max-height:none;align-self:auto;overflow:visible}.feedScene{height:clamp(150px,28vw,220px)}}
+@media(max-width:620px){.feedScene{height:170px}.cameraGrid{grid-template-columns:minmax(0,1fr)}}
+
 /* ORI RESPONSIVE REPAIR / iPad + desktop */
 html,body{width:100%;max-width:100%;overflow-x:hidden}
 .app,.layout,main,.page,.grid,.card{min-width:0}
@@ -143,7 +175,7 @@ function renderFacilities(){$('facilityGrid').innerHTML=facilities.map((f,i)=>'<
 const mechs=[['TITAN-01','Schwere Mech-Plattform','Hangar A','BEREIT','⬡'],['WRAITH-02','Aufklärungs-Mech','Hangar B','WARTUNG','◈'],['ATLAS-03','Schwere Transportplattform','Hangar C','BEREIT','▣'],['SPECTRE-04','Experimentelle Hightech-Plattform','Hangar D','TESTMODUS','◇']];
 function renderMechs(){$('mechGrid').innerHTML=mechs.map((m,i)=>'<article class="card"><span class="tag">UNIT / '+m[0]+'</span><div style="font-size:58px;color:#ff5269;text-shadow:0 0 22px #ff334d55;padding:13px 0">'+m[4]+'</div><h3>'+m[0]+'</h3><p>'+m[1]+'</p><div class="line"></div><div class="tiny">STANDORT · '+m[2]+'</div><div class="statusPill" style="margin-top:10px"><i class="dot" style="color:'+(m[3]==='WARTUNG'?'var(--amber)':'var(--green)')+'"></i>'+m[3]+'</div></article>').join('')}
 const cameras=[['CAM-01','Zentrale','⌂'],['CAM-02','Mech-Hangar','⬡'],['CAM-03','Forschung','⚗'],['CAM-04','Untergrund-Basis','▦'],['CAM-05','Küstenposten','⌁'],['CAM-06','Schild-Kontrolle','◉']];
-function renderCameras(){$('cameraGrid').innerHTML=cameras.map((c,i)=>'<article class="feed"><div class="feedContent"><div class="feedTitle">'+c[0]+' / '+c[1].toUpperCase()+'</div><div class="feedScene">'+c[2]+'</div><div class="feedFoot"><span>SIMULIERTER FEED</span><span style="color:#75e0a4">● LIVE</span></div></div></article>').join('')}
+function renderCameras(){$('cameraGrid').innerHTML=cameras.map((c,i)=>'<article class="feed"><div class="feedContent"><div class="feedTitle">'+c[0]+' / '+c[1].toUpperCase()+'</div><div class="feedScene scene-'+(i+1)+'"><span class="sceneSky"></span><span class="sceneHorizon"></span><span class="sceneStructure"></span><span class="sceneObject">'+c[2]+'</span><span class="sceneHud">ORI • VIRTUAL FEED</span><span class="sceneTime">REC · SIM</span></div><div class="feedFoot"><span>SIMULIERTER FEED</span><span style="color:#75e0a4">● LIVE</span></div></div></article>').join('')}
 function renderAgents(){agents=read(keys.agents,[]);$('agentMetric').textContent=String(agents.length+1).padStart(2,'0');$('teamCount').textContent=String(agents.length+1).padStart(2,'0')+' MEMBER';const rows=[{name:'PHANTOM',code:'FOUNDER',rank:'RANG 00 · SUPREME COMMANDER',role:'Vollzugriff'} ,...agents.map((a,i)=>({name:a.name,code:a.code||'—',rank:(a.rank||'AGENT')+' · '+String(i+1).padStart(3,'0'),role:a.role||'Allround',index:i}))];$('agentGrid').innerHTML=rows.map(a=>'<article class="card '+(a.name==='PHANTOM'?'phantom':'')+'"><span class="tag">'+esc(a.rank)+'</span><h3>'+esc(a.name)+'</h3><p>Codename: '+esc(a.code)+'</p><div class="line"></div><div class="tiny">BEREICH · '+esc(a.role)+'</div>'+(isPhantom()&&a.index!==undefined?'<div class="actionRow"><button class="btn secondary" data-delete-agent="'+a.index+'">ENTFERNEN</button></div>':'')+'</article>').join('');document.querySelectorAll('[data-delete-agent]').forEach(b=>b.onclick=()=>{agents.splice(Number(b.dataset.deleteAgent),1);write(keys.agents,agents);renderAll();renderIdentities();toast('Agent entfernt.')});}
 $('agentForm').onsubmit=e=>{e.preventDefault();if(!isPhantom())return;agents=read(keys.agents,[]);agents.push({name:$('agentName').value.trim(),code:$('agentCode').value.trim(),rank:$('agentRank').value,role:$('agentRole').value});write(keys.agents,agents);e.target.reset();renderAll();renderIdentities();toast('Agent wurde angelegt.')};
 function renderMessages(){messages=read(keys.messages,[]);$('messageTo').innerHTML=agents.map((a,i)=>'<option value="agent_'+i+'">'+esc(a.name)+'</option>').join('')||'<option value="">Noch keine Agenten angelegt</option>';const visibleMessages=isPhantom()?messages:messages.filter(m=>m.toId===current);$('messageGrid').innerHTML=visibleMessages.slice().reverse().map(m=>'<article class="card half"><span class="tag">AN · '+esc(m.toName)+' · '+esc(m.date)+'</span><h3>'+esc(m.title)+'</h3><p style="white-space:pre-wrap">'+esc(m.body)+'</p></article>').join('')||'<div class="card full"><p>Noch keine Nachrichten vorhanden.</p></div>'}
