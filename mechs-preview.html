@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORI · GIGA INSEL Mech Hangar</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080b12;color:#e9f2ff;font:15px system-ui,sans-serif}
+header{padding:22px 24px;border-bottom:1px solid #253044;background:#0d1420}
+h1{margin:0;font-size:clamp(22px,4vw,34px);letter-spacing:.12em}header p{margin:7px 0 0;color:#91a5bf}
+main{max-width:1200px;margin:auto;padding:20px;display:grid;grid-template-columns:230px 1fr;gap:18px}
+nav,.stage{background:#101827;border:1px solid #26354d;border-radius:14px;overflow:hidden}
+nav{padding:12px}.pick{display:block;width:100%;text-align:left;background:#172338;color:#dceaff;border:1px solid #30435f;border-radius:9px;padding:13px;margin:6px 0;cursor:pointer}
+.pick.active{border-color:#45d7ff;background:#183047}.pick b{display:block;letter-spacing:.1em}.pick small{color:#94a9c5}
+.stage{min-height:570px;position:relative}canvas{display:block;width:100%;height:570px}
+.hud{position:absolute;left:18px;top:16px;pointer-events:none}.hud strong{font-size:20px;letter-spacing:.12em}.hud p{margin:5px 0;color:#9eb3ce}
+.note{grid-column:1/-1;color:#91a5bf;font-size:13px;line-height:1.55}
+@media(max-width:700px){main{grid-template-columns:1fr}.stage{min-height:430px}canvas{height:430px}}
+</style></head>
+<body>
+<header><h1>ORI // GIGA INSEL</h1><p>MECH HANGAR · 3D PROTOTYPEN</p></header>
+<main><nav id="nav"></nav><section class="stage"><div class="hud"><strong id="name">TITAN</strong><p id="desc">HEAVY ASSAULT PLATFORM</p></div><div id="view"></div></section>
+<div class="note">3D-Vorschau mit drehbarer Kamera. Die Modelle sind modulare Konzept-Prototypen; Gelenke und Bauteile sind einzeln aufgebaut. Diese Vorschau ist noch kein animiertes Rig und kein fertiges Spiel-Steuerungssystem.</div></main>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+const specs=[
+{name:'TITAN',desc:'DARK HEAVY ARMOR · RED CORE',body:0x202832,armor:0x525b66,glow:0xff2418,kind:0},
+{name:'OMEGA',desc:'RED / BLACK · BLADE WING ARRAY',body:0x260d14,armor:0x84202b,glow:0xff4a16,kind:1},
+{name:'OVERLORD',desc:'PURPLE ARMOR · LAYERED MECHANICAL WINGS',body:0x281036,armor:0x71318a,glow:0xff285d,kind:2},
+{name:'SENTINEL',desc:'ORANGE ARMOR · CYAN HALO CORE',body:0x4a2b0d,armor:0xa86a1d,glow:0x16eaff,kind:3}
+];
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x080d16);scene.fog=new THREE.Fog(0x080d16,12,28);
+const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(7,5.2,9);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.querySelector('#view').appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,2.9,0);controls.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0x9ab8e8,0x15111c,2));const key=new THREE.DirectionalLight(0xffffff,3.2);key.position.set(5,9,7);scene.add(key);const rim=new THREE.PointLight(0x1b8cff,28,18);rim.position.set(-5,5,-4);scene.add(rim);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(7,64),new THREE.MeshStandardMaterial({color:0x101b2a,metalness:.65,roughness:.5}));floor.rotation.x=-Math.PI/2;floor.position.y=-.02;scene.add(floor);const grid=new THREE.GridHelper(14,28,0x24405b,0x17283d);grid.position.y=.01;scene.add(grid);
+let current;
+function build(s){if(current)scene.remove(current);const g=new THREE.Group();const metal=new THREE.MeshStandardMaterial({color:s.body,metalness:.82,roughness:.3});const plate=new THREE.MeshStandardMaterial({color:s.armor,metalness:.78,roughness:.26});const light=new THREE.MeshStandardMaterial({color:s.glow,emissive:s.glow,emissiveIntensity:2.4,metalness:.25,roughness:.2});
+function box(x,y,z,a,b,c,m=metal,rz=0){const o=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),m);o.position.set(x,y,z);o.rotation.z=rz;g.add(o);return o}
+function cyl(x,y,z,r,h,m=plate,axis='y'){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,18),m);o.position.set(x,y,z);if(axis==='x')o.rotation.z=Math.PI/2;if(axis==='z')o.rotation.x=Math.PI/2;g.add(o);return o}
+function ball(x,y,z,r,m=light){const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),m);o.position.set(x,y,z);g.add(o)}
+for(const side of [-1,1]){box(side*.48,.25,0,.78,.42,1.05,plate);box(side*.48,.86,0,.58,1.05,.72);box(side*.48,.9,.39,.66,.82,.18,plate);cyl(side*.48,1.48,0,.28,.34,plate);box(side*.48,2.08,0,.72,1.05,.82);box(side*.48,2.08,.42,.76,.72,.16,plate);cyl(side*.48,2.65,0,.28,.32,plate);ball(side*.48,2.65,.3,.11);box(side*1.35,3.1,0,.82,.86,.92,plate);cyl(side*1.05,3.1,0,.33,.4,plate,'x');box(side*1.52,2.48,0,.52,.9,.65);cyl(side*1.52,1.98,0,.24,.34,plate,'x');box(side*1.52,1.48,.02,.65,.82,.72);box(side*1.52,1.5,.4,.7,.56,.16,plate);cyl(side*1.52,1.02,0,.18,.3,plate,'x');box(side*1.52,.78,.04,.42,.42,.48);for(let f=0;f<3;f++)box(side*1.52+(f-1)*.12,.51,.24,.1,.25,.13,plate)}
+box(0,1.98,0,1.65,1.48,.95);box(0,2.18,.52,1.8,.78,.2,plate);box(0,1.56,.45,.82,.48,.18,plate);ball(0,2.02,.68,.27);box(0,.98,0,1.45,.62,.82,plate);cyl(0,2.85,0,.24,.32);box(0,3.22,.02,.78,.72,.68,plate);box(0,3.28,.39,.58,.15,.12,light);ball(-.18,3.27,.48,.065);ball(.18,3.27,.48,.065);
+for(const side of [-1,1]){for(let j=0;j<3;j++)box(side*.55,1.8+j*.12,.58,.13,.055,.04,plate);ball(side*1.35,3.2,.48,.085)}
+if(s.kind===0){box(0,2.1,-.72,1.15,1.2,.48,plate);for(const side of [-1,1]){cyl(side*.42,1.55,-1.02,.25,.6,light);box(side*.72,3.5,-.65,.34,1.25,.3,plate)}}
+if(s.kind===1){box(0,2.25,-.72,.8,1.1,.42,plate);for(const side of [-1,1])for(let i=0;i<3;i++)box(side*(.72+i*.32),3.05-i*.38,-.83,.24,1.55,.28,plate,side*-.3)}
+if(s.kind===2){box(0,2.25,-.75,1.2,1.2,.5,plate);for(const side of [-1,1])for(let i=0;i<4;i++)box(side*(.75+i*.36),3.25-i*.32,-.88,.3,1.7-i*.12,.32,i%2?metal:plate,side*(.22+i*.1));box(0,3.7,-.9,.2,1.45,.24,plate)}
+if(s.kind===3){box(0,2.4,-.7,.5,.65,.4,plate);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.09,12,64),light);ring.position.set(0,2.4,-.95);g.add(ring);for(let i=0;i<12;i++){const a=i*Math.PI/6;box(Math.cos(a)*1.05,2.4+Math.sin(a)*1.05,-.96,.18,.32,.2,plate,a)}}
+current=g;scene.add(g);document.querySelector('#name').textContent=s.name;document.querySelector('#desc').textContent=s.desc;controls.target.set(0,2.1,0)}
+const nav=document.querySelector('#nav');specs.forEach((s,i)=>{const b=document.createElement('button');b.className='pick';b.innerHTML='<b>'+s.name+'</b><small>'+s.desc+'</small>';b.onclick=()=>{document.querySelectorAll('.pick').forEach(x=>x.classList.remove('active'));b.classList.add('active');build(s)};nav.appendChild(b);if(!i)b.click()});
+function resize(){const w=document.querySelector('#view').clientWidth,h=document.querySelector('#view').clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}window.addEventListener('resize',resize);resize();function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera)}loop();
+</script></body></html>
