@@ -201,7 +201,7 @@ function loadOriThree(done){if(window.THREE){done();return}if(oriThreeLoader){or
 function robotModelMarkup(id){return '<div class="mech3dStage"><canvas id="mech3dCanvas" aria-label="Drehbares echtes 3D-Modell von '+id+'"></canvas><small>3D MECH VIEW · MIT FINGER DREHEN</small></div>'}
 function buildOriMech(id){
  const T=window.THREE,root=new T.Group();
- const p=id==='WRAITH-02'?{a:0x263e59,b:0x83cfff,g:0x20dfff}:id==='ATLAS-03'?{a:0x665238,b:0xd9bd83,g:0xffbd58}:id==='SPECTRE-04'?{a:0x40345f,b:0xc2a2ff,g:0xb875ff}:{a:0x303b48,b:0xaebbc8,g:0xff405e};
+ const p=id==='WRAITH-02'?{a:0x26313d,b:0x9aaec0,g:0xff5b9c}:id==='ATLAS-03'?{a:0x343238,b:0xb8a9a0,g:0xff5b9c}:id==='SPECTRE-04'?{a:0x292a38,b:0xaaa9c3,g:0xff5b9c}:{a:0x303b48,b:0xaebbc8,g:0xff5b9c};
  const armor=new T.MeshStandardMaterial({color:p.a,metalness:.82,roughness:.24});
  const plate=new T.MeshStandardMaterial({color:p.b,metalness:.76,roughness:.22});
  const dark=new T.MeshStandardMaterial({color:0x10151d,metalness:.72,roughness:.34});
