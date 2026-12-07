@@ -201,88 +201,69 @@ function loadOriThree(done){if(window.THREE){done();return}if(oriThreeLoader){or
 function robotModelMarkup(id){return '<div class="mech3dStage"><canvas id="mech3dCanvas" aria-label="Drehbares echtes 3D-Modell von '+id+'"></canvas><small>3D MECH VIEW · MIT FINGER DREHEN</small></div>'}
 function buildOriMech(id){
  const T=window.THREE,root=new T.Group();
- const p=id==='WRAITH-02'?{a:0x26313d,b:0x9aaec0,g:0xff5b9c}:id==='ATLAS-03'?{a:0x343238,b:0xb8a9a0,g:0xff5b9c}:id==='SPECTRE-04'?{a:0x292a38,b:0xaaa9c3,g:0xff5b9c}:{a:0x303b48,b:0xaebbc8,g:0xff5b9c};
- const armor=new T.MeshStandardMaterial({color:p.a,metalness:.82,roughness:.24});
- const plate=new T.MeshStandardMaterial({color:p.b,metalness:.76,roughness:.22});
- const dark=new T.MeshStandardMaterial({color:0x10151d,metalness:.72,roughness:.34});
- const rubber=new T.MeshStandardMaterial({color:0x080b10,roughness:.82});
- const glow=new T.MeshStandardMaterial({color:p.g,emissive:p.g,emissiveIntensity:2.4,metalness:.35,roughness:.18});
- const trim=new T.MeshStandardMaterial({color:0x68717d,metalness:.9,roughness:.2});
- function mesh(g,m,x,y,z,sx=1,sy=1,sz=1){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;root.add(o);return o}
- function orb(x,y,z,sx,sy,sz,m){return mesh(new T.SphereGeometry(1,24,16),m,x,y,z,sx,sy,sz)}
- function plateShape(x,y,z,w,h,d,m,pts,bevel=.075){const q=new T.Shape();q.moveTo(pts[0][0]*w,pts[0][1]*h);for(let i=1;i<pts.length;i++)q.lineTo(pts[i][0]*w,pts[i][1]*h);q.closePath();const g=new T.ExtrudeGeometry(q,{depth:d,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:bevel,bevelThickness:bevel,curveSegments:8});g.translate(0,0,-d/2);return mesh(g,m,x,y,z)}
- function joint(x,y,z,r){orb(x,y,z,r,r,r,dark);mesh(new T.TorusGeometry(r*.78,.035,8,24),glow,x,y,z+r*.72)}
- function limb(a,b,r1,r2,m){const v=new T.Vector3(...a),w=new T.Vector3(...b),d=new T.Vector3().subVectors(w,v);const o=mesh(new T.CylinderGeometry(r2,r1,d.length(),16,2),m,...v.clone().add(w).multiplyScalar(.5).toArray());o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());orb(v.x,v.y,v.z,r1,r1,r1,m);orb(w.x,w.y,w.z,r2,r2,r2,m);return o}
- function ring(x,y,z,r,t,m,axis='z'){const o=mesh(new T.TorusGeometry(r,t,10,32),m,x,y,z);if(axis==='x')o.rotation.y=Math.PI/2;if(axis==='y')o.rotation.x=Math.PI/2;return o}
- function light(x,y,z,w,h){orb(x,y,z,w,h,.025,glow)}
- const heavy=id==='ATLAS-03',scout=id==='WRAITH-02',stealth=id==='SPECTRE-04';
- const shoulder=heavy?1.13:scout?.82:stealth?.88:1.0,leg=heavy?1.18:1.0;
- // Core chassis: rounded torso, layered breastplate and a recessed reactor.
- orb(0,2.38,0,heavy?.76:.64,.76,.43,dark);
- orb(0,2.43,.17,heavy?.78:.67,.69,.43,armor);
- plateShape(0,2.49,.47,heavy?1.46:1.25,.98,.18,plate,[[-.48,-.5],[.48,-.5],[.58,.12],[.28,.5],[-.28,.5],[-.58,.12]],.09);
- plateShape(0,2.49,.58,heavy?1.02:.88,.68,.08,armor,[[-.48,-.5],[.48,-.5],[.4,.22],[.18,.5],[-.18,.5],[-.4,.22]],.055);
- orb(0,2.46,.65,.19,.28,.075,glow);
- for(const side of [-1,1]){orb(side*.43,2.48,.61,.09,.34,.045,trim);for(let j=0;j<3;j++)orb(side*(.3+j*.09),2.16,.54,.035,.035,.025,glow)}
- // Neck and distinct head profile.
- orb(0,3.04,0,.25,.24,.25,dark);orb(0,3.38,-.015,scout?.32:.38,.39,.34,armor);
- plateShape(0,3.38,.29,.68,.48,.13,plate,[[-.5,-.35],[.5,-.35],[.42,.25],[.18,.5],[-.18,.5],[-.42,.25]],.045);
- orb(0,3.38,.405,scout?.23:.27,.075,.045,glow);
- orb(0,3.78,-.03,.47,.12,.38,dark);
- // Spine, power cell and back-mounted equipment.
- orb(0,2.55,-.48,.43,.72,.26,dark);
- orb(0,2.66,-.68,.27,.46,.12,glow);
+ const variant=id==='WRAITH-02'?1:id==='ATLAS-03'?2:id==='SPECTRE-04'?3:0;
+ const p=variant===1?{armor:0x536779,plate:0xa9bac8}:variant===2?{armor:0x5b5550,plate:0xc2b5a5}:variant===3?{armor:0x555267,plate:0xb8b4ce}:{armor:0x555d69,plate:0xb6bdc7};
+ const black=new T.MeshStandardMaterial({color:0x090c12,metalness:.78,roughness:.22});
+ const dark=new T.MeshStandardMaterial({color:0x171c25,metalness:.7,roughness:.3});
+ const armor=new T.MeshStandardMaterial({color:p.armor,metalness:.72,roughness:.27});
+ const plate=new T.MeshStandardMaterial({color:p.plate,metalness:.68,roughness:.25});
+ const pink=new T.MeshStandardMaterial({color:0xff5597,emissive:0xff2879,emissiveIntensity:2.1,metalness:.25,roughness:.2});
+ const silver=new T.MeshStandardMaterial({color:0xaeb8c4,metalness:.8,roughness:.2});
+ function add(g,m,x,y,z,sx=1,sy=1,sz=1){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;root.add(o);return o}
+ function ball(x,y,z,sx,sy,sz,m){return add(new T.SphereGeometry(1,28,20),m,x,y,z,sx,sy,sz)}
+ function rounded(x,y,z,w,h,d,m,cut=.18){const sh=new T.Shape();sh.moveTo(-w/2+cut,-h/2);sh.lineTo(w/2-cut,-h/2);sh.lineTo(w/2,-h/2+cut);sh.lineTo(w/2,h/2-cut);sh.lineTo(w/2-cut,h/2);sh.lineTo(-w/2+cut,h/2);sh.lineTo(-w/2,h/2-cut);sh.lineTo(-w/2,-h/2+cut);sh.closePath();const g=new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.055,bevelThickness:.045,curveSegments:5});g.translate(0,0,-d/2);return add(g,m,x,y,z)}
+ function joint(x,y,z,r){ball(x,y,z,r,r,r,black);const tor=add(new T.TorusGeometry(r*.78,.035,8,24),pink,x,y,z+r*.75)}
+ function limb(a,b,r1,r2,m){const v=new T.Vector3(...a),w=new T.Vector3(...b),d=new T.Vector3().subVectors(w,v);const o=add(new T.CylinderGeometry(r2,r1,d.length(),16),m,...v.clone().add(w).multiplyScalar(.5).toArray());o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize())}
+ const wide=variant===2,slim=variant===1||variant===3;
+ // Compact rounded torso and signature glowing chest core.
+ ball(0,2.38,0,wide?.72:.63,.65,.43,black);
+ rounded(0,2.43,.22,wide?1.52:1.34,.98,.46,armor,.22);
+ rounded(0,2.46,.49,wide?1.24:1.08,.76,.14,plate,.2);
+ rounded(0,2.43,.585,wide?.86:.72,.57,.07,dark,.16);
+ ball(0,2.45,.65,.14,.27,.055,pink);
+ // Rounded head, black cap ring and oval pink face.
+ ball(0,3.55,0,slim?.38:.43,.42,.37,black);
+ ball(0,3.52,.34,.25,.12,.055,pink);
+ ball(0,3.91,-.01,.48,.15,.4,black);
+ const brim=add(new T.CylinderGeometry(.49,.49,.12,32),black,0,3.72,.02);
+ ball(0,3.12,0,.2,.2,.2,dark);
+ // Shoulder pads and segmented arms.
  for(const side of [-1,1]){
-  orb(side*.39,2.82,-.51,.19,.48,.2,trim);
-  if(heavy){orb(side*.48,3.25,-.42,.32,.5,.34,armor);orb(side*.48,3.32,-.61,.22,.28,.12,glow)}
-  if(scout){orb(side*.46,3.42,-.22,.13,.48,.13,plate);limb([side*.48,3.5,-.2],[side*.67,3.92,-.27],.09,.025,glow)}
-  if(stealth){orb(side*.47,3.3,-.25,.11,.5,.12,glow);orb(side*.56,3.58,-.2,.1,.25,.1,plate)}
+  const sx=side*(wide?1.0:slim?.78:.88);
+  ball(sx,2.82,0,.43,.34,.38,black);
+  rounded(sx,2.91,.13,wide?.82:.72,.62,.56,plate,.19);
+  ball(side*.99,2.86,.43,.045,.18,.035,pink);
+  const upper=[side*(wide?1.04:.91),2.48,0],elbow=[side*(wide?1.12:.98),1.98,.02],wrist=[side*(wide?1.13:1.0),1.5,.04];
+  joint(...upper,.18);limb(upper,elbow,.16,.13,black);joint(...elbow,.15);
+  ball(elbow[0],1.73,.12,.18,.29,.2,dark);
+  rounded(elbow[0],1.67,.24,.46,.54,.38,black,.12);
+  limb([elbow[0],1.48,.02],wrist,.12,.1,black);joint(...wrist,.12);
+  ball(wrist[0],1.28,.08,.18,.19,.17,black);
+  ball(wrist[0],1.12,.13,.16,.12,.15,silver);
+  if(variant===1){ball(side*1.1,2.9,-.08,.18,.48,.18,pink)}
+  if(variant===2){ball(side*1.1,3.05,-.05,.32,.28,.32,armor)}
+  if(variant===3){rounded(side*.92,3.02,-.05,.28,.72,.24,armor,.1)}
  }
- // Shoulder shells, articulated arms, forearm armor and hands.
+ // Rounded waist and short, chunky legs like the reference.
+ ball(0,1.66,0,.52,.3,.38,black);
+ ball(0,1.62,.28,.31,.16,.1,dark);
  for(const side of [-1,1]){
-  const sx=side*shoulder;
-  orb(sx,2.83,0,heavy?.48:.39,.37,.42,armor);
-  plateShape(sx,2.88,.28,heavy?.94:.76,.62,.18,plate,[[-.5,-.18],[-.32,.48],[.28,.5],[.5,.04],[.25,-.48],[-.32,-.38]],.08);
-  ring(sx,2.62,.12,.2,.045,trim);
-  const upper=[side*(shoulder+.08),2.43,0],elbow=[side*(shoulder+.14),1.96,.04],wrist=[side*(shoulder+.17),1.48,.12];
-  joint(...upper,.2);limb(upper,elbow,.2,.15,dark);joint(...elbow,.16);
-  orb(elbow[0],1.73,.18,.23,.34,.27,plate);
-  plateShape(elbow[0],1.73,.38,.43,.48,.12,armor,[[-.5,.35],[.32,.5],[.5,-.2],[.12,-.5],[-.45,-.3]],.055);
-  limb([elbow[0],1.7,.02],wrist,.15,.11,armor);joint(...wrist,.12);
-  orb(wrist[0],1.34,.16,.17,.22,.19,dark);orb(wrist[0],1.21,.28,.14,.12,.12,plate);
-  if(heavy){orb(side*1.35,1.66,.08,.23,.35,.24,glow);ring(side*1.35,1.66,.1,.2,.035,trim)}
-  if(scout){orb(side*1.12,1.66,.04,.13,.3,.14,glow)}
-  if(stealth){plateShape(side*1.1,1.66,.15,.28,.48,.12,plate,[[-.5,-.5],[.5,-.3],[.25,.5],[-.3,.35]],.04)}
+  const x=side*(wide?.43:.37);
+  joint(x,1.48,0,.18);
+  limb([x,1.43,0],[side*.4,.92,0],.2,.15,black);
+  rounded(side*.4,1.0,.17,.58,.55,.42,plate,.17);
+  joint(side*.4,.78,.02,.14);
+  limb([side*.4,.78,0],[side*.42,.29,0],.14,.12,black);
+  ball(side*.42,.22,.02,.19,.18,.19,black);
+  rounded(side*.42,.1,.23,.58,.18,.72,plate,.07);
+  ball(side*.42,.1,.61,.18,.035,.035,pink);
  }
- // Hip assembly and powerful, visibly jointed legs.
- orb(0,1.62,0,.57,.34,.38,dark);orb(0,1.6,.18,.48,.22,.3,armor);
- for(const side of [-1,1]){
-  const hip=[side*.36,1.52,0],knee=[side*(heavy?.43:.39),.84,0],ankle=[side*(heavy?.45:.4),.24,.02];
-  joint(...hip,.22);limb(hip,knee,.25,.18,dark);
-  orb(knee[0],1.03,.14,.3,.38,.3,armor);
-  plateShape(knee[0],1.0,.34,.55,.57,.16,plate,[[-.5,.35],[.25,.5],[.5,-.2],[.15,-.5],[-.48,-.32]],.065);
-  joint(knee[0],.82,.1,.17);limb(knee,ankle,.18,.13,trim);
-  orb(ankle[0],.35,.04,.2,.28,.2,dark);
-  orb(side*.46,.16,.25,heavy?.39:.33,.16,.62,armor);
-  plateShape(side*.46,.19,.55,.52,.24,.22,plate,[[-.5,-.3],[.35,-.5],[.5,.25],[.15,.5],[-.4,.35]],.04);
-  orb(side*.46,.14,.78,.22,.045,.045,glow);
-  for(let k=0;k<3;k++)orb(side*(.32+k*.13),.08,.22+k*.13,.035,.04,.035,trim);
-  if(heavy){orb(side*.44,1.12,-.16,.24,.3,.22,glow)}
- }
- // Unique silhouette equipment for each chassis.
- if(heavy){
-  for(const side of [-1,1]){orb(side*.72,3.55,-.12,.28,.38,.3,armor);orb(side*.72,3.72,.02,.16,.12,.12,glow)}
-  orb(0,4.0,-.55,.62,.34,.3,dark);for(const side of [-1,1])orb(side*.28,4.0,-.72,.11,.19,.08,glow);
- }else if(scout){
-  for(const side of [-1,1]){limb([side*.35,3.62,-.3],[side*.7,4.18,-.42],.09,.025,plate);orb(side*.72,4.2,-.42,.09,.09,.09,glow)}
-  orb(0,2.65,-.88,.34,.55,.16,plate);
- }else if(stealth){
-  for(const side of [-1,1]){plateShape(side*.72,3.12,-.08,.32,.88,.16,plate,[[-.5,-.5],[.5,-.25],[.2,.5],[-.25,.3]],.045);orb(side*.73,3.38,.02,.055,.23,.055,glow)}
-  orb(0,4.0,-.48,.54,.22,.26,armor);
- }else{
-  orb(0,3.98,-.45,.42,.3,.25,dark);for(const side of [-1,1])orb(side*.22,4.0,-.62,.07,.17,.07,glow);
- }
- root.position.y=-.12;root.rotation.y=-.22;return root
+ // Character-specific silhouette add-ons while preserving the shared design language.
+ if(variant===1){for(const side of [-1,1]){limb([side*.25,3.86,-.25],[side*.48,4.32,-.34],.055,.025,plate);ball(side*.48,4.32,-.34,.07,.07,.07,pink)}}
+ if(variant===2){ball(0,4.16,-.28,.5,.28,.32,armor);for(const side of [-1,1])ball(side*.68,3.3,-.08,.24,.32,.25,plate)}
+ if(variant===3){for(const side of [-1,1])rounded(side*.72,3.1,-.05,.22,.78,.2,armor,.08)}
+ if(variant===0){ball(0,2.1,-.38,.22,.38,.16,pink)}
+ root.position.y=-.12;root.rotation.y=-.16;return root
 }
 function initOriMech3D(id){const canvas=$('mech3dCanvas');if(!canvas)return;loadOriThree(()=>{if(!canvas.isConnected)return;const T=window.THREE;try{if(oriMechRenderer){cancelAnimationFrame(oriMechFrame);oriMechRenderer.dispose();oriMechRenderer=null}const w=Math.max(280,canvas.clientWidth),h=Math.max(220,canvas.clientHeight);oriMechRenderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});oriMechRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));oriMechRenderer.setSize(w,h,false);oriMechRenderer.outputColorSpace=T.SRGBColorSpace;oriMechRenderer.shadowMap.enabled=true;oriMechScene=new T.Scene();oriMechCamera=new T.PerspectiveCamera(35,w/h,.1,100);oriMechCamera.position.set(4.2,3.3,5.6);oriMechCamera.lookAt(0,2,0);oriMechScene.add(new T.HemisphereLight(0xb9d7ff,0x21121a,2));const key=new T.DirectionalLight(0xffffff,3);key.position.set(4,7,5);oriMechScene.add(key);const rim=new T.PointLight(0xff365a,34,14);rim.position.set(-3,3,2);oriMechScene.add(rim);const floor=new T.Mesh(new T.CircleGeometry(4,48),new T.MeshStandardMaterial({color:0x181a22,metalness:.5,roughness:.7}));floor.rotation.x=-Math.PI/2;floor.position.y=-.02;oriMechScene.add(floor);const grid=new T.GridHelper(8,16,0x733343,0x28232c);grid.position.y=.01;oriMechScene.add(grid);const mech=buildOriMech(id);oriMechScene.add(mech);let down=false,lastX=0;canvas.onpointerdown=e=>{down=true;lastX=e.clientX;canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(!down)return;mech.rotation.y+=(e.clientX-lastX)*.012;lastX=e.clientX};canvas.onpointerup=canvas.onpointercancel=()=>down=false;const animate=()=>{if(!canvas.isConnected)return;oriMechFrame=requestAnimationFrame(animate);if(!down)mech.rotation.y+=.0025;mech.position.y=-.3+Math.sin(performance.now()*.0015)*.045;oriMechRenderer.render(oriMechScene,oriMechCamera)};animate()}catch(err){console.error('ORI 3D renderer:',err);canvas.insertAdjacentHTML('afterend','<p class="tiny">3D-Ansicht konnte auf diesem Gerät nicht gestartet werden.</p>')}})}
 function renderSelectedRobotPanel(){const p=$('selectedRobotPanel');if(!p)return;const m=mechs.find(x=>x[0]===selectedRobot),st=robotState[selectedRobot],u=robotUpgradeData[selectedRobot];if(!m||!st||!u)return;p.style.display='block';const mods=[['energy','🔋','Energie-Kern'],['sensors','📡','Sensorik'],['mobility','🛞','Beweglichkeit'],['armor','🛡️','Panzerung']];const total=Object.values(u.mods).reduce((a,b)=>a+b,0);p.innerHTML='<span class="tag">UNIT CONTROL / '+m[0]+'</span><h2 style="margin-top:14px">'+m[0]+' · EINHEITSSTEUERUNG</h2>'+robotModelMarkup(m[0])+'<p>'+m[1]+' · '+st.location+'</p><div class="statusPill" style="margin-top:10px">'+st.status+'</div><div class="actionRow"><button class="btn" type="button" onclick="issueSelectedRobotCommand(\'GO\')">🚀 ROBO LAUNCHEN</button><button class="btn secondary" type="button" onclick="issueSelectedRobotCommand(\'RETURN\')">RÜCKKEHREN</button><button class="btn secondary" type="button" onclick="issueSelectedRobotCommand(\'STATUS\')">STATUS</button><button class="btn secondary" type="button" onclick="issueSelectedRobotCommand(\'MAINTENANCE\')">WARTUNG</button></div><div class="line" style="margin:18px 0"></div><span class="tag">MECHS ARENA STYLE · UPGRADE LAB</span><h3 style="margin-top:12px">RANG '+u.rank+' · LEVEL '+u.level+'/7</h3><p>Upgrade-Punkte: <b>'+u.points+'</b> · Module insgesamt: '+total+'</p><div class="grid">'+mods.map(o=>'<article class="card upgradeModule"><div style="font-size:25px">'+o[1]+'</div><b>'+o[2]+'</b><p>Stufe '+u.mods[o[0]]+' / 5</p><div class="rankTrack"><i style="width:'+(u.mods[o[0]]/5*100)+'%"></i></div><button class="btn secondary" type="button" onclick="buyRobotUpgrade(\''+o[0]+'\')" '+(u.mods[o[0]]>=5?'disabled':'')+'>UPGRADE · '+(100+u.mods[o[0]]*100)+' P</button></article>').join('')+'</div><div class="actionRow" style="margin-top:14px"><button class="btn" type="button" onclick="upgradeRobotRank()" '+(u.level<7||u.rank>=6?'disabled':'')+'>RANG ERHÖHEN</button><span class="tiny">Rangaufstieg ab Level 7 · maximal Rang 6</span></div><div class="tiny" style="margin-top:12px">Die Mechs werden als echte 3D-Geometrie im Browser gerendert.</div>';initOriMech3D(selectedRobot)}
