@@ -85,7 +85,8 @@ const cliff=new THREE.Mesh(new THREE.CylinderGeometry(15.1,14.4,1.7,96,3,true),c
 const rim=new THREE.Mesh(new THREE.TorusGeometry(14.85,.35,12,120),new THREE.MeshStandardMaterial({color:0xd9c38b,roughness:.8}));rim.rotation.x=Math.PI/2;rim.position.y=-.12;island.add(rim);
 const beach=new THREE.Mesh(new THREE.TorusGeometry(13.95,.18,8,120),new THREE.MeshStandardMaterial({color:0xa8bd83,roughness:1}));beach.rotation.x=Math.PI/2;beach.position.y=.96;island.add(beach);
 const pathMat=new THREE.MeshStandardMaterial({color:0x9b9b7c,roughness:1});
-function surfaceY(x,z){const r=Math.min(.999,Math.sqrt(x*x+z*z)/15.3);return .35+2.907*Math.sqrt(1-r*r)+Math.sin(x*.72+z*.43)*.10+Math.cos(z*.91-x*.31)*.075}\nfunction road(points,width){const curve=new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(v[0],surfaceY(v[0],v[1])+.05,v[1])));const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,64,width,6,false),pathMat);tube.receiveShadow=true;island.add(tube)}
+function surfaceY(x,z){const r=Math.min(.999,Math.sqrt(x*x+z*z)/15.3);return .35+2.907*Math.sqrt(1-r*r)+Math.sin(x*.72+z*.43)*.10+Math.cos(z*.91-x*.31)*.075}
+function road(points,width){const curve=new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(v[0],surfaceY(v[0],v[1])+.05,v[1])));const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,64,width,6,false),pathMat);tube.receiveShadow=true;island.add(tube)}
 road([[-8,2],[-5,1],[-2,0],[1,-1],[5,-3],[7,-5]],.23);
 road([[-2,0],[-2,3],[-1,6],[1,8]],.16);
 const mats={
