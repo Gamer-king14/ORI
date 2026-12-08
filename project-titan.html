@@ -146,7 +146,7 @@ function transfer(){
  links.forEach(l=>{const a=buildings.find(b=>b.id===l.a),b=buildings.find(b=>b.id===l.b);if(!a||!b)return;
  if(a.type==='miner'&&b.type==='smelter'){const n=Math.min(inv.ore,1.5);inv.ore-=n;b.buffer=(b.buffer||0)+n}
  else if(a.type==='smelter'&&b.type==='constructor'){const n=Math.min(inv.ingots,1.2);inv.ingots-=n;b.buffer=(b.buffer||0)+n}
- else if((a.type==='constructor'||a.type==='smelter'||a.type==='miner')&&b.type==='storage'){const key=a.type==='constructor'?'parts':a.type==='smelter'?'ingots':'ore';const n=Math.min(inv[key],2);inv[key]-=n;inv[key==='parts'?'parts':key]+=n; b.buffer=(b.buffer||0)+n}
+ else if((a.type==='constructor'||a.type==='smelter'||a.type==='miner')&&b.type==='storage'){const key=a.type==='constructor'?'parts':a.type==='smelter'?'ingots':'ore';const n=Math.min(inv[key],2);inv[key]-=n; b.buffer=(b.buffer||0)+n}
  });
 }
 function simulate(){
