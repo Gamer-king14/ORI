@@ -57,7 +57,8 @@
 <div id="hint"><span class="hint-item"><span class="hint-key">↔</span> Ziehen: Insel drehen</span><span class="hint-item"><span class="hint-key">＋</span> Zoomen: Mausrad / zwei Finger</span><span class="hint-item"><span class="hint-key">⌖</span> Gebäude wählen · Baufläche antippen</span></div>
 <div id="toast"></div>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+try {
+const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').catch(()=>import('https://unpkg.com/three@0.160.0/build/three.module.js'));
 const $=id=>document.getElementById(id);
 const host=$('game'),scene=new THREE.Scene();
 scene.background=new THREE.Color(0x071522);scene.fog=new THREE.FogExp2(0x071522,.009);
@@ -183,6 +184,11 @@ $('menuToggle').onclick=()=>$('panel').classList.toggle('open');
 setInterval(()=>{credits+=2;energy=Math.min(999,energy+1);updateUI()},4500);
 function animate(){requestAnimationFrame(animate);waterRing.rotation.z+=.0006;renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-setTimeout(()=>{$('loading').style.opacity='0';setTimeout(()=>$('loading').remove(),450)},350);
+setTimeout(()=>{$('loading').style.opacity='0';setTimeout(()=>$('loading')?.remove(),450)},350);
+} catch(error) {
+ console.error('PROJECT TITAN startup error:',error);
+ const loader=document.getElementById('loading');
+ if(loader){loader.innerHTML='<div class="loading-card"><div class="loading-title">SPIEL KONNTE NICHT STARTEN</div><div class="loading-sub" style="max-width:320px;line-height:1.7;margin:12px auto">Die 3D-Bibliothek konnte nicht geladen werden. Bitte Internetverbindung prüfen und die Seite neu laden.</div><button onclick="location.reload()" style="margin-top:16px;padding:12px 18px;border:1px solid #68e4ff;border-radius:10px;background:#10374e;color:white;font-weight:800">ERNEUT VERSUCHEN</button></div>';}
+}
 </script>
 </body></html>
