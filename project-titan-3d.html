@@ -144,7 +144,7 @@ function createBuilding(type,x,z){
 }
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshBasicMaterial({visible:false}));ground.rotation.x=-Math.PI/2;ground.position.y=1.02;scene.add(ground);
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
-let credits=500,energy=120,material=100,level=1,defense=0,selected=null,buildings=[],toastTimer=0;
+let credits=500,energy=120,material=100,level=1,defense=0,selected=null,buildings=[],toastTimer=0,missionCompleted=false;
 const costs={power:[90,35],factory:[120,50],hangar:[160,65],tower:[100,45],lab:[140,55],radar:[80,30]};
 const names={hq:'Kommandozentrale',power:'Energiewerk',factory:'Industrie-Werkstatt',hangar:'Hangar',tower:'Sicherheits-Turm',lab:'Forschungslabor',radar:'Radarstation'};
 function updateUI(){$('credits').textContent=Math.floor(credits);$('energy').textContent=Math.floor(energy);$('material').textContent=Math.floor(material);$('level').textContent=level;$('defense').textContent=defense;$('buildingCount').textContent=buildings.length+1}
@@ -178,7 +178,7 @@ renderer.domElement.addEventListener('wheel',e=>{radius+=e.deltaY*.025;cameraUpd
 renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(lastTouch)radius+=(lastTouch-d)*.035;lastTouch=d;cameraUpdate()}},{passive:true});
 renderer.domElement.addEventListener('touchend',()=>lastTouch=0);
 $('upgrade').onclick=()=>{if(credits<180||material<60){notify('Für das Upgrade brauchst du 180 Credits und 60 Material.');return}credits-=180;material-=60;level++;info('Insel-Ausbau Stufe '+level,'Dein Außenposten wurde weiterentwickelt.');notify('Insel-Ausbau abgeschlossen.');updateUI()};
-$('mission').onclick=()=>{credits+=75;material+=18;energy=Math.max(0,energy-10);info('Auftrag abgeschlossen','Versorgungsgüter wurden gesichert. Belohnung: 75 Credits und 18 Material.');notify('Auftrag erfolgreich: +75 Credits · +18 Material');updateUI()};
+$('mission').onclick=()=>{if(missionCompleted){notify('Dieser Auftrag wurde bereits abgeschlossen. Neue Aufträge kommen später.');return}missionCompleted=true;credits+=75;material+=18;energy=Math.max(0,energy-10);$('mission').textContent='✓ Auftrag erledigt';$('mission').disabled=true;$('mission').style.opacity='.55';info('Auftrag abgeschlossen','Versorgungsgüter wurden gesichert. Belohnung einmalig: 75 Credits und 18 Material.');notify('Auftrag einmalig abgeschlossen: +75 Credits · +18 Material');updateUI()};
 $('defend').onclick=()=>{if(defense<1){notify('Errichte zuerst einen Sicherheits-Turm oder eine Radarstation.');return}credits+=35;info('Sicherheitsprotokoll aktiv','Die Inselabwehr wurde überprüft. Bereitschaftsbonus: 35 Credits.');notify('Inselstatus: gesichert · +35 Credits');updateUI()};
 $('save').onclick=()=>{try{localStorage.setItem('titan-save-v1',JSON.stringify({credits,energy,material,level,defense,buildings:buildings.map(b=>({type:b.type,x:b.x,z:b.z}))}));notify('Spielstand auf diesem Gerät gespeichert.')}catch(e){notify('Speichern ist in diesem Browser nicht verfügbar.')}};
 $('menuToggle').onclick=()=>$('panel').classList.toggle('open');
