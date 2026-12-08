@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>PROJECT TITAN 3D – Island Command</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#061521;color:#eaf8ff;font-family:Arial,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+#top{position:fixed;top:12px;left:12px;display:flex;gap:8px;flex-wrap:wrap;z-index:3;max-width:calc(100% - 24px)}
+.stat{background:#071d2de8;border:1px solid #2387a8;border-radius:12px;padding:9px 12px;min-width:76px;font-size:11px;color:#b8d5e4}.stat b{display:block;color:#70e5ff;font-size:17px;margin-top:3px}
+#panel{position:fixed;right:12px;top:12px;bottom:12px;width:278px;overflow:auto;background:#061827ed;border:1px solid #23617b;border-radius:18px;padding:16px;z-index:4;backdrop-filter:blur(12px)}
+h1{font-size:21px;letter-spacing:2px;color:#79e6ff;margin:0 0 4px}small{color:#9bbdcc}.section{color:#56d9fa;font-weight:bold;letter-spacing:1.5px;font-size:12px;margin:20px 0 10px}
+#builds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{color:#eaf8ff;background:linear-gradient(145deg,#123b53,#0b293c);border:1px solid #2588a8;border-radius:11px;padding:11px 9px;font-weight:bold;text-align:left;min-height:58px;font-size:13px}
+button:active,button.active{background:#096184;border-color:#76eaff}button span{display:block;color:#a8c9d8;font-size:10px;font-weight:normal;margin-top:5px}
+#actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}#actions button{min-height:43px}
+#message{margin-top:12px;background:#03121e;padding:12px;border-radius:10px;color:#b9d1de;font-size:12px;line-height:1.5;min-height:50px}
+#hint{position:fixed;left:14px;bottom:14px;z-index:3;background:#061827dc;border-radius:10px;padding:10px 13px;color:#b9d1de;font-size:12px;max-width:calc(100% - 310px)}
+#toggle{display:none;position:fixed;right:12px;top:12px;z-index:6}
+@media(max-width:700px){#panel{top:auto;bottom:10px;left:10px;right:10px;width:auto;max-height:42%;padding:12px}#panel h1{font-size:18px}.section{margin:12px 0 8px}#builds{grid-template-columns:repeat(4,minmax(110px,1fr));overflow-x:auto}#builds button{min-width:110px;min-height:52px;padding:8px;font-size:12px}#actions{grid-template-columns:repeat(3,1fr)}#actions button{font-size:11px;padding:8px}#top{top:8px;left:8px;gap:5px}.stat{padding:7px 9px;min-width:65px;font-size:9px}.stat b{font-size:14px}#hint{bottom:calc(42% + 22px);left:10px;font-size:11px;max-width:calc(100% - 20px)}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="top">
+ <div class="stat">CREDITS<b id="credits">500</b></div><div class="stat">ENERGIE<b id="energy">120</b></div><div class="stat">MATERIAL<b id="material">100</b></div><div class="stat">INSEL-STUFE<b id="level">1</b></div>
+</div>
+<button id="toggle">☰ MENÜ</button>
+<aside id="panel">
+ <h1>PROJECT TITAN</h1><small>3D ISLAND COMMAND</small>
+ <div class="section">INSEL BEBAUEN</div>
+ <div id="builds">
+  <button data-type="hq">🏢 Kommandozentrale<span>Startgebäude · gratis</span></button>
+  <button data-type="power">⚡ Energiewerk<span>90 C · 35 M</span></button>
+  <button data-type="factory">🏭 Werkstatt<span>120 C · 50 M</span></button>
+  <button data-type="hangar">🚀 Hangar<span>160 C · 65 M</span></button>
+  <button data-type="tower">🛡️ Schutz-Turm<span>100 C · 45 M</span></button>
+  <button data-type="lab">🔬 Forschung<span>140 C · 55 M</span></button>
+  <button data-type="radar">📡 Radarstation<span>80 C · 30 M</span></button>
+ </div>
+ <div class="section">KOMMANDO</div>
+ <div id="actions"><button id="upgrade">⬆️ Upgrade</button><button id="mission">🎯 Mission</button><button id="defend">✨ Insel sichern</button></div>
+ <div class="section">STATUS</div><div id="message">Willkommen auf deiner 3D-Insel! Wähle ein Gebäude und tippe auf eine freie Stelle.</div>
+</aside>
+<div id="hint">Ziehen: Insel drehen · Zwei Finger: Zoom · Gebäude wählen und auf die Insel tippen</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const host=document.getElementById('game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x061521);scene.fog=new THREE.Fog(0x061521,35,85);
+const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,150);camera.position.set(24,25,30);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xbdeaff,0x183323,2));
+const sun=new THREE.DirectionalLight(0xffedc4,3.2);sun.position.set(-15,28,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-30;sun.shadow.camera.right=30;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30;scene.add(sun);
+const water=new THREE.Mesh(new THREE.CircleGeometry(80,96),new THREE.MeshStandardMaterial({color:0x07354b,roughness:.35,metalness:.25}));water.rotation.x=-Math.PI/2;water.position.y=-1.9;scene.add(water);
+const island=new THREE.Group();scene.add(island);
+const landGeo=new THREE.SphereGeometry(15,96,64);landGeo.scale(1,.17,1);
+const pos=landGeo.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);const n=Math.sin(x*1.7+z*.8)*.10+Math.cos(z*1.3-x*.4)*.08;pos.setY(i,pos.getY(i)+n)}landGeo.computeVertexNormals();
+const land=new THREE.Mesh(landGeo,new THREE.MeshStandardMaterial({color:0x638d61,roughness:.94}));land.position.y=.35;land.receiveShadow=true;land.castShadow=true;island.add(land);
+const rim=new THREE.Mesh(new THREE.TorusGeometry(14.75,.48,12,120),new THREE.MeshStandardMaterial({color:0xd9c78b,roughness:.75}));rim.rotation.x=Math.PI/2;rim.position.y=-.12;island.add(rim);
+const beach=new THREE.Mesh(new THREE.TorusGeometry(14.15,.18,8,120),new THREE.MeshStandardMaterial({color:0x9ab879}));beach.rotation.x=Math.PI/2;beach.position.y=.95;island.add(beach);
+const roadMat=new THREE.MeshStandardMaterial({color:0xc2b58a,roughness:1});
+function road(x,z,sx,sz){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,.09,sz),roadMat);m.position.set(x,1.05,z);m.receiveShadow=true;island.add(m)}
+road(0,0,1.15,.12);road(0,0,.12,12);
+const grid=new THREE.GridHelper(19,13,0x9dc39a,0x9dc39a);grid.position.y=1.08;grid.material.transparent=true;grid.material.opacity=.17;island.add(grid);
+const trees=new THREE.Group();const trunkMat=new THREE.MeshStandardMaterial({color:0x59452e}),leafMat=new THREE.MeshStandardMaterial({color:0x214f3b,roughness:1});
+for(let i=0;i<34;i++){const a=i*2.399,r=10.4+(i%4)*.55,x=Math.cos(a)*r,z=Math.sin(a)*r;const g=new THREE.Group();const t=new THREE.Mesh(new THREE.CylinderGeometry(.10,.16,.65,7),trunkMat);t.position.y=1.25;g.add(t);const c=new THREE.Mesh(new THREE.IcosahedronGeometry(.48+(i%3)*.1,1),leafMat);c.position.y=1.75;c.scale.y=1.25;g.add(c);g.position.set(x,0,z);g.castShadow=true;trees.add(g)}island.add(trees);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshBasicMaterial({visible:false}));ground.rotation.x=-Math.PI/2;ground.position.y=1;scene.add(ground);
+const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let selected=null,credits=500,energy=120,material=100,level=1,defense=0;const buildings=[];
+const mats={dark:new THREE.MeshStandardMaterial({color:0x253d4a,metalness:.45,roughness:.45}),light:new THREE.MeshStandardMaterial({color:0x9fb8c1,metalness:.35,roughness:.4}),glow:new THREE.MeshStandardMaterial({color:0x26dfff,emissive:0x087d9a,emissiveIntensity:1.5}),roof:new THREE.MeshStandardMaterial({color:0x435f70,metalness:.4})};
+function building(type,x,z){
+ const g=new THREE.Group();let w=type==='hq'?2.4: type==='hangar'?2.7:1.8,d=type==='hangar'?2.4:1.8,h=type==='hq'?2.6:1.5;
+ const base=new THREE.Mesh(new THREE.BoxGeometry(w,.28,d),mats.dark);base.position.y=1.18;g.add(base);
+ const body=new THREE.Mesh(new THREE.BoxGeometry(w*.82,h,d*.82),type==='tower'?mats.roof:mats.light);body.position.y=1.3+h/2;body.castShadow=true;g.add(body);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(w*.92,.22,d*.92),mats.roof);roof.position.y=1.3+h+.08;g.add(roof);
+ const stripe=new THREE.Mesh(new THREE.BoxGeometry(w*.48,.12,.07),mats.glow);stripe.position.set(0,1.3+h*.55,d*.42);g.add(stripe);
+ if(type==='tower'){const mast=new THREE.Mesh(new THREE.CylinderGeometry(.08,.13,1.5,8),mats.dark);mast.position.y=3.0;g.add(mast);const ring=new THREE.Mesh(new THREE.TorusGeometry(.38,.07,8,20),mats.glow);ring.position.y=3.55;ring.rotation.x=Math.PI/2;g.add(ring)}
+ if(type==='radar'){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,1.1,8),mats.dark);pole.position.y=2.7;g.add(pole);const dish=new THREE.Mesh(new THREE.SphereGeometry(.55,16,10,0,Math.PI*2,0,Math.PI/2),mats.glow);dish.position.y=3.3;dish.rotation.x=-.5;g.add(dish)}
+ if(type==='hangar'){const door=new THREE.Mesh(new THREE.BoxGeometry(w*.62,1.0,.09),mats.dark);door.position.set(0,1.85,d*.415);g.add(door)}
+ g.position.set(x,0,z);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});island.add(g);buildings.push({type,x,z,mesh:g});return g;
+}
+building('hq',6,-4);
+function updateUI(){creditsEl.textContent=Math.floor(credits);energyEl.textContent=Math.floor(energy);materialEl.textContent=Math.floor(material);levelEl.textContent=level}
+const creditsEl=document.getElementById('credits'),energyEl=document.getElementById('energy'),materialEl=document.getElementById('material'),levelEl=document.getElementById('level'),message=document.getElementById('message');
+function say(t){message.textContent=t}
+document.querySelectorAll('[data-type]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-type]').forEach(x=>x.classList.remove('active'));b.classList.add('active');selected=b.dataset.type;say('Gebäude ausgewählt. Tippe auf eine freie Stelle innerhalb der Insel.')}));
+function place(clientX,clientY){if(!selected)return;const r=renderer.domElement.getBoundingClientRect();pointer.x=(clientX-r.left)/r.width*2-1;pointer.y=-(clientY-r.top)/r.height*2+1;ray.setFromCamera(pointer,camera);const hit=ray.intersectObject(ground)[0];if(!hit)return;const p=hit.point;const x=p.x,z=p.z;if(x*x+z*z>155){say('Das ist außerhalb der Insel.');return}if(buildings.some(b=>Math.hypot(b.x-x,b.z-z)<2.2)){say('Hier steht bereits ein Gebäude.');return}
+ const costs={power:[90,35],factory:[120,50],hangar:[160,65],tower:[100,45],lab:[140,55],radar:[80,30]};const c=costs[selected]||[0,0];if(credits<c[0]||material<c[1]){say('Nicht genug Credits oder Material.');return}credits-=c[0];material-=c[1];building(selected,x,z);const names={power:'Energiewerk',factory:'Werkstatt',hangar:'Hangar',tower:'Schutz-Turm',lab:'Forschung',radar:'Radarstation'};if(selected==='tower')defense++;say(names[selected]+' wurde gebaut!');selected=null;document.querySelectorAll('[data-type]').forEach(x=>x.classList.remove('active'));updateUI()}
+let down=null,dragging=false,theta=Math.PI/4,phi=.85,radius=39,target=new THREE.Vector3(0,0,0),lastTouchDist=0;
+function cameraUpdate(){phi=Math.max(.35,Math.min(1.35,phi));radius=Math.max(22,Math.min(58,radius));camera.position.set(target.x+radius*Math.sin(phi)*Math.sin(theta),radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(target)}
+cameraUpdate();
+renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,id:e.pointerId};dragging=false;renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!down||down.id!==e.pointerId)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.abs(dx)+Math.abs(dy)>4)dragging=true;if(dragging){theta-=dx*.006;phi+=dy*.004;cameraUpdate()}down.x=e.clientX;down.y=e.clientY});
+renderer.domElement.addEventListener('pointerup',e=>{if(down&&down.id===e.pointerId&&!dragging)place(e.clientX,e.clientY);down=null});
+renderer.domElement.addEventListener('wheel',e=>{radius+=e.deltaY*.025;cameraUpdate()},{passive:true});
+let touchDistance=0;renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(touchDistance)radius+=(touchDistance-d)*.035;touchDistance=d;cameraUpdate()}},{passive:true});renderer.domElement.addEventListener('touchend',()=>touchDistance=0);
+document.getElementById('upgrade').onclick=()=>{if(credits<180||material<60){say('Für das Upgrade brauchst du 180 Credits und 60 Material.');return}credits-=180;material-=60;level++;say('Insel-Stufe '+level+' erreicht!');updateUI()};
+document.getElementById('mission').onclick=()=>{credits+=75;material+=18;say('Mission abgeschlossen! Du erhältst 75 Credits und 18 Material.');updateUI()};
+document.getElementById('defend').onclick=()=>{if(defense<1){say('Baue zuerst mindestens einen Schutz-Turm.');return}credits+=35;say('Deine Insel ist gesichert. Team-Bonus: 35 Credits!');updateUI()};
+setInterval(()=>{energy+=1;credits+=2;updateUI()},4000);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+function animate(){requestAnimationFrame(animate);renderer.render(scene,camera)}animate();updateUI();
+</script>
+</body></html>
