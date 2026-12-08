@@ -1,32 +1,172 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>PROJECT TITAN – Island Command</title>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#07131c"><title>PROJECT TITAN — Island Industries</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#061521;color:#eaf8ff;font:14px Arial;overflow:hidden}#layout{height:100dvh;display:grid;grid-template-columns:1fr 290px}#scene{position:relative;min-width:0;background:radial-gradient(ellipse,#12516b,#061521 75%)}canvas{width:100%;height:100%;display:block;touch-action:manipulation}#stats{position:absolute;top:10px;left:10px;display:flex;gap:7px;flex-wrap:wrap;pointer-events:none}.stat{background:#061a2de8;border:1px solid #42c8ee88;padding:8px;border-radius:8px;font-size:11px}.stat b{color:#7ee8ff;font-size:14px}#hint{position:absolute;bottom:10px;left:10px;background:#061a2ddd;padding:9px;border-radius:8px;font-size:11px}aside{background:#091b29;border-left:1px solid #23617b;padding:14px;overflow:auto}h1{font-size:20px;letter-spacing:2px;color:#a8edff;margin:0}h2{font-size:12px;color:#70dcff;letter-spacing:1.5px;margin:17px 0 8px}small{color:#9bc5d6}#builds{display:grid;grid-template-columns:1fr 1fr;gap:7px}button{background:linear-gradient(135deg,#16435a,#0c293a);border:1px solid #388eac;color:#effaff;border-radius:8px;padding:10px 7px;font-weight:bold;text-align:left}button.active{background:#086a93;border-color:#a1edff}.build{min-height:65px;font-size:12px}.build small{display:block;margin-top:5px;font-weight:normal;font-size:10px}#actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.full{width:100%}#report{font-size:11px;line-height:1.5;color:#b8d2de;background:#06131e;padding:9px;border-radius:8px;min-height:55px}#toast{position:absolute;top:75px;left:50%;transform:translateX(-50%);background:#071d2b;border:1px solid #50d9ff;padding:10px;border-radius:8px;display:none;white-space:nowrap}@media(max-width:700px){#layout{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 250px}aside{border-left:0;border-top:1px solid #23617b;padding:9px 11px}h1{font-size:16px}h2{margin:9px 0 5px}#builds{display:flex;overflow-x:auto}.build{min-width:105px;min-height:55px}#actions{grid-template-columns:repeat(3,1fr)}#stats{gap:4px}.stat{padding:6px;font-size:10px}.stat b{font-size:12px}}</style></head>
-<body><div id="layout"><main id="scene"><canvas id="map"></canvas><div id="stats"><div class="stat">CREDITS<br><b id="credits">500</b></div><div class="stat">ENERGIE<br><b id="energy">120</b></div><div class="stat">MATERIAL<br><b id="mats">180</b></div><div class="stat">INSEL-STUFE<br><b id="level">1</b></div><div class="stat">VERTEIDIGUNG<br><b id="def">0</b></div></div><div id="toast"></div><div id="hint">Gebäude auswählen und auf die Insel tippen.</div></main><aside><h1>PROJECT TITAN</h1><small>ISLAND COMMAND · STRATEGIC BUILD</small><h2>INSEL BEBAUEN</h2><div id="builds">
-<button class="build active" data-t="hq">🏢 Kommandozentrale<small>Startgebäude</small></button><button class="build" data-t="power">⚡ Energiewerk<small>90 C · 35 M</small></button><button class="build" data-t="factory">🏭 Werkstatt<small>120 C · 50 M</small></button><button class="build" data-t="hangar">🚀 Hangar<small>160 C · 65 M</small></button><button class="build" data-t="turret">🛡️ Schutz-Turm<small>100 C · 45 M</small></button><button class="build" data-t="lab">🔬 Forschung<small>140 C · 55 M</small></button><button class="build" data-t="radar">📡 Radarstation<small>80 C · 30 M</small></button><button class="build" data-t="expand">🌴 Insel erweitern<small>180 C · 40 M</small></button></div>
-<h2>KOMMANDO</h2><div id="actions"><button id="upgrade">⬆ Upgrade</button><button id="mission">🎯 Mission</button><button id="raid">🚨 Angriff abwehren</button></div><h2>MISSIONSLAGE</h2><div id="report">Deine Insel ist ruhig. Baue deine Infrastruktur und sichere die Küste.</div><h2>FUNKPROTOKOLL</h2><div id="log" class="note">System online · Willkommen, Kommandant.</div></aside></div>
+:root{color-scheme:dark;--bg:#07131c;--panel:#0c202c;--line:#245267;--cyan:#64dcff;--muted:#91afbd;--gold:#ffc66d;--green:#76e0ad}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eaf8ff;font:14px Inter,system-ui,Arial;overflow:hidden}button{font:inherit;cursor:pointer;color:#eaf8ff;background:linear-gradient(145deg,#174157,#102b3b);border:1px solid #34718a;border-radius:8px;padding:10px}button:active{transform:translateY(1px)}button.active{background:#086789;border-color:#8ceaff;box-shadow:0 0 0 1px #8ceaff33}button:disabled{opacity:.4;cursor:not-allowed}
+#layout{height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) 330px}#scene{position:relative;min-width:0;background:radial-gradient(ellipse at 50% 45%,#14506a,#061521 78%)}canvas{width:100%;height:100%;display:block;touch-action:manipulation}
+#stats{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:7px;flex-wrap:wrap;pointer-events:none}.stat{background:#061a2ded;border:1px solid #42c8ee66;padding:8px 10px;border-radius:8px;font-size:10px;letter-spacing:.7px}.stat b{display:block;color:#83eaff;font-size:15px;margin-top:3px}
+#hint{position:absolute;bottom:12px;left:12px;max-width:min(620px,calc(100% - 24px));background:#061a2de8;border:1px solid #34718a;padding:10px 12px;border-radius:9px;font-size:11px;color:#c9e8f3}#toast{position:absolute;top:82px;left:50%;transform:translateX(-50%);background:#071d2b;border:1px solid #50d9ff;padding:10px 14px;border-radius:8px;display:none;white-space:nowrap;z-index:5}
+aside{background:#091b29;border-left:1px solid var(--line);padding:14px;overflow:auto}h1{font-size:19px;letter-spacing:2px;color:#b5efff;margin:0}h2{font-size:11px;color:#70dcff;letter-spacing:1.4px;margin:17px 0 8px}.sub{color:#8eafbe;font-size:10px;letter-spacing:1px}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:13px}.tabs button{font-size:10px;padding:9px 5px}.panel{display:none}.panel.active{display:block}.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.build{min-height:64px;text-align:left;font-size:11px}.build small{display:block;color:#a8c6d2;font-size:9px;margin-top:5px;font-weight:400}.row{display:flex;gap:7px}.row>*{flex:1}.full{width:100%}.muted{color:var(--muted);font-size:10px;line-height:1.5}.box{background:#061521;border:1px solid #23475a;padding:10px;border-radius:8px;margin:8px 0}.metric{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #1d3948;font-size:11px}.metric:last-child{border:0}.metric b{color:#bceeff}.machineList{display:grid;gap:7px}.machine{background:#0b202c;border:1px solid #23495b;border-radius:8px;padding:9px;font-size:11px}.machine strong{display:block;color:#d9f6ff}.machine small{display:block;color:#8eafbe;margin-top:4px}.machine.selected{border-color:var(--cyan);box-shadow:0 0 0 1px #64dcff44}.bar{height:5px;background:#1a3543;border-radius:5px;margin-top:7px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#2c9dc1,#7ce8ff)}#report{font-size:10px;line-height:1.5;color:#b8d2de;background:#06131e;padding:9px;border-radius:8px;min-height:45px}
+@media(max-width:760px){#layout{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 43dvh}aside{border-left:0;border-top:1px solid var(--line);padding:9px 11px}h1{font-size:15px}.tabs{margin-top:8px}.panel h2{margin:10px 0 6px}.build{min-width:112px;min-height:56px}.grid{display:flex;overflow-x:auto;padding-bottom:3px}.grid .build{flex:0 0 112px}.stat{padding:6px 8px}.stat b{font-size:13px}#hint{bottom:8px}}
+</style></head>
+<body><div id="layout">
+<main id="scene"><canvas id="map"></canvas>
+<div id="stats">
+<div class="stat">CREDITS<b id="credits">500</b></div><div class="stat">STROM<b id="energy">120</b></div><div class="stat">BAUMATERIAL<b id="mats">180</b></div><div class="stat">EISENERZ<b id="ore">0</b></div><div class="stat">EISENBARREN<b id="ingots">0</b></div><div class="stat">BAUTEILE<b id="parts">0</b></div>
+</div><div id="toast"></div><div id="hint">Gebäude auswählen und auf einen freien Bauplatz tippen. Ziehe eine Verbindung, indem du im Fabrik-Menü „Verbinden“ aktivierst und zwei Maschinen antippst.</div></main>
+<aside><h1>PROJECT TITAN</h1><div class="sub">ISLAND COMMAND · INDUSTRIAL EXPANSION</div>
+<div class="tabs"><button class="active" data-tab="island">INSEL</button><button data-tab="factory">PRODUKTION</button><button data-tab="stock">LAGER</button></div>
+<section class="panel active" id="island">
+<h2>INSEL BEBAUEN</h2><div class="grid">
+<button class="build active" data-type="hq">🏢 Kommandozentrale<small>Startgebäude · 0 C</small></button>
+<button class="build" data-type="power">⚡ Kraftwerk<small>90 C · 35 M</small></button>
+<button class="build" data-type="factory">🏭 Werkstatt<small>120 C · 50 M</small></button>
+<button class="build" data-type="hangar">🚀 Hangar<small>160 C · 65 M</small></button>
+<button class="build" data-type="turret">🛡️ Schutz-Turm<small>100 C · 45 M</small></button>
+<button class="build" data-type="lab">🔬 Forschung<small>140 C · 55 M</small></button>
+<button class="build" data-type="radar">📡 Radarstation<small>80 C · 30 M</small></button>
+<button class="build" data-type="expand">🌴 Insel erweitern<small>180 C · 40 M</small></button>
+</div><h2>KOMMANDO</h2><div class="row"><button id="upgrade">⬆ Upgrade</button><button id="mission">🎯 Mission</button><button id="raid">🛡️ Verteidigen</button></div>
+<h2>MISSIONSLAGE</h2><div id="report">Deine Insel ist ruhig. Baue Infrastruktur und sichere die Küste.</div>
+</section>
+<section class="panel" id="factory">
+<h2>FABRIK-MODULE</h2><div class="grid">
+<button class="build" data-type="miner">⛏️ Erz-Mine<small>Fördert Erz · 110 C / 35 M</small></button>
+<button class="build" data-type="smelter">🔥 Schmelzofen<small>Erz → Barren · 130 C / 45 M</small></button>
+<button class="build" data-type="constructor">⚙️ Konstruktor<small>Barren → Bauteile · 150 C / 55 M</small></button>
+<button class="build" data-type="storage">📦 Materiallager<small>Speichert Produkte · 80 C / 25 M</small></button>
+<button class="build" data-type="conveyor">➰ Förderband<small>Verbindung zwischen Maschinen · 15 C / 5 M</small></button>
+<button class="build" data-type="solar">☀️ Solarfeld<small>+ Energie · 100 C / 30 M</small></button>
+</div>
+<div class="box"><div class="muted">PRODUKTIONS-VERBINDUNG</div><p class="muted" id="connectStatus">Verbinde Mine → Schmelzofen → Konstruktor → Lager.</p><button class="full" id="connectMode">🔗 VERBINDEN: AUS</button><button class="full" id="cancelConnect" style="margin-top:6px">Verbindung abbrechen</button></div>
+<h2>MASCHINENSTATUS</h2><div id="machineList" class="machineList"><div class="muted">Noch keine Produktionsmaschinen gebaut.</div></div>
+</section>
+<section class="panel" id="stock">
+<h2>RESSOURCEN-LAGER</h2><div class="box" id="inventory"></div>
+<h2>PRODUKTIONSKETTE</h2><div class="box muted">⛏️ Eisenerz-Mine → 🔥 Schmelzofen → ⚙️ Konstruktor → 📦 Lager</div>
+<h2>PRODUKTIONSLOG</h2><div id="log" class="box muted">System online. Warte auf erste Produktion.</div>
+</section></aside></div>
 <script>
 (function(){
-var canvas=document.getElementById('map'),ctx=canvas.getContext('2d'),W=0,H=0,land={},credits=500,energy=120,mats=180,level=1,selected='hq',buildings=[],missions=0,raids=0,timer;
-var data={hq:['Kommandozentrale',0,0,2,0],power:['Energiewerk',90,35,0,8],factory:['Werkstatt',120,50,1,7],hangar:['Hangar',160,65,1,3],turret:['Schutz-Turm',100,45,5,0],lab:['Forschung',140,55,0,4],radar:['Radarstation',80,30,2,2]};
-function el(id){return document.getElementById(id)}function msg(s){var t=el('toast');t.textContent=s;t.style.display='block';clearTimeout(timer);timer=setTimeout(function(){t.style.display='none'},1800)}
-function stats(){el('credits').textContent=Math.floor(credits);el('energy').textContent=Math.floor(energy);el('mats').textContent=Math.floor(mats);el('level').textContent=level;el('def').textContent=buildings.reduce(function(a,b){return a+(data[b.t]?data[b.t][3]:0)},0)}
-function report(s){el('report').textContent=s;el('log').textContent=s}
-function resize(){var r=canvas.getBoundingClientRect();W=r.width;H=r.height;canvas.width=W*devicePixelRatio;canvas.height=H*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);land={x:W/2,y:H*.53,rx:Math.min(W*.39,320),ry:Math.min(H*.37,230)};draw()}
-function inside(x,y){var a=(x-land.x)/land.rx,b=(y-land.y)/land.ry;return a*a+b*b<.88}
-function draw(){if(!W)return;ctx.clearRect(0,0,W,H);for(var i=0;i<34;i++){ctx.strokeStyle='#65d9ee22';ctx.beginPath();ctx.ellipse((i*127+20)%W,(i*79+50)%H,18,3,0,0,Math.PI*2);ctx.stroke()}
-ctx.save();ctx.translate(land.x,land.y);ctx.fillStyle='#03101a';ctx.beginPath();ctx.ellipse(4,13,land.rx*1.04,land.ry*1.04,0,0,Math.PI*2);ctx.fill();var g=ctx.createLinearGradient(-land.rx,-land.ry,land.rx,land.ry);g.addColorStop(0,'#91ad78');g.addColorStop(.55,'#527c55');g.addColorStop(1,'#31594b');ctx.fillStyle=g;ctx.strokeStyle='#d3c28e';ctx.lineWidth=14;ctx.beginPath();ctx.ellipse(0,0,land.rx,land.ry,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle='#c2b58d';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-land.rx*.7,0);ctx.lineTo(land.rx*.7,0);ctx.moveTo(0,-land.ry*.65);ctx.lineTo(0,land.ry*.65);ctx.stroke();
-for(var n=0;n<28;n++){var a=n*2.4,rr=.68+(n%7)*.035,x=Math.cos(a)*land.rx*rr,y=Math.sin(a)*land.ry*rr;ctx.fillStyle='#24503c';ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill();ctx.fillStyle='#67935d';ctx.beginPath();ctx.arc(x-2,y-2,4,0,7);ctx.fill()}ctx.restore();
-for(var row=-2;row<=2;row++)for(var col=-3;col<=3;col++){var gx=land.x+col*land.rx*.205,gy=land.y+row*land.ry*.26;if(inside(gx,gy)){ctx.strokeStyle='#e7f5ca33';ctx.setLineDash([3,5]);ctx.strokeRect(gx-24,gy-17,48,34);ctx.setLineDash([])}}
-buildings.forEach(function(b){ctx.save();ctx.translate(b.x,b.y);ctx.fillStyle='#142d39';ctx.fillRect(-21,6,42,19);ctx.fillStyle='#8fa6ad';ctx.fillRect(-18,-10,36,22);ctx.fillStyle='#2c4858';ctx.fillRect(-15,-17,30,9);ctx.fillStyle='#49d9ff';ctx.fillRect(-5,-7,10,5);if(b.t==='hq'){ctx.fillStyle='#c2d4d7';ctx.fillRect(-13,-23,26,13)}if(b.t==='turret'){ctx.fillStyle='#344d5c';ctx.fillRect(-3,-25,6,20);ctx.fillRect(-15,-20,30,5)}if(b.t==='power'||b.t==='radar'){ctx.strokeStyle='#65eaff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-8,b.t==='power'?11:8,Math.PI,Math.PI*2);ctx.stroke()}if(b.t==='hangar'){ctx.strokeStyle='#74e5ff';ctx.strokeRect(-18,-22,36,14)}if(b.t==='factory'){ctx.fillStyle='#aabec3';ctx.fillRect(-12,-25,6,12);ctx.fillRect(6,-25,6,12)}if(b.t==='lab'){ctx.fillStyle='#8ad5e9';ctx.fillRect(-10,-23,20,7)}ctx.fillStyle='#fff';ctx.font='10px Arial';ctx.textAlign='center';ctx.fillText(data[b.t][0],0,37);ctx.restore()});
-ctx.fillStyle='#506d7a';ctx.fillRect(land.x-land.rx*.12,land.y+land.ry*.83,land.rx*.24,20)}
-function choose(t){selected=t;document.querySelectorAll('.build').forEach(function(b){b.classList.toggle('active',b.dataset.t===t)});el('hint').textContent=t==='expand'?'Tippe auf die Insel, um Küstenfläche freizuschalten.':'Tippe auf eine freie Stelle, um '+(data[t]?data[t][0]:'')+' zu bauen.'}
-document.querySelectorAll('.build').forEach(function(b){b.onclick=function(){choose(b.dataset.t)}});
-canvas.addEventListener('pointerdown',function(e){var r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(selected==='expand'){if(credits<180||mats<40){msg('Nicht genug Ressourcen');return}credits-=180;mats-=40;land.rx=Math.min(land.rx+22,W*.46);land.ry=Math.min(land.ry+15,H*.43);level++;msg('Insel erweitert!');report('Neue Küstenfläche erschlossen.');stats();draw();return}if(!inside(x,y)){msg('Bitte auf der Insel bauen');return}if(buildings.some(function(b){return Math.hypot(b.x-x,b.y-y)<44})){msg('Bauplatz belegt');return}var d=data[selected];if(!d||credits<d[1]||mats<d[2]){msg('Nicht genug Ressourcen');return}credits-=d[1];mats-=d[2];buildings.push({x:x,y:y,t:selected});msg(d[0]+' gebaut!');report(d[0]+' fertiggestellt.');stats();draw()});
-el('upgrade').onclick=function(){var cost=level*160;if(credits<cost||mats<level*45){msg('Ressourcen fehlen');return}credits-=cost;mats-=level*45;level++;land.rx=Math.min(land.rx+9,W*.45);land.ry=Math.min(land.ry+6,H*.42);msg('Insel-Stufe '+level+' erreicht');report('Kommandozentrale und Infrastruktur verbessert.');stats();draw()};
-el('mission').onclick=function(){missions++;var reward=100+missions*25;credits+=reward;mats+=25;energy+=15;msg('Mission abgeschlossen! +'+reward+' Credits');report('Mission '+missions+': Versorgungsroute gesichert. Belohnung: '+reward+' Credits und 25 Material.');stats()};
-el('raid').onclick=function(){raids++;var defense=buildings.reduce(function(a,b){return a+(data[b.t]?data[b.t][3]:0)},0);if(defense>=raids*3){var reward=70+raids*15;credits+=reward;mats+=12;msg('Angriff abgewehrt! +'+reward);report('Angriffswelle abgewehrt. Deine Verteidigung hat sich bewährt.')}else{credits=Math.max(0,credits-35);msg('Verteidigung zu schwach!');report('Warnung: Verteidigung ausbauen und weitere Schutz-Türme errichten.')}stats()};
-setInterval(function(){var inc=buildings.reduce(function(a,b){return a+(data[b.t]?data[b.t][4]:0)},0);credits+=inc*.12;energy+=buildings.filter(function(b){return b.t==='power'}).length*.15;mats+=buildings.filter(function(b){return b.t==='factory'}).length*.12;stats()},1200);
-addEventListener('resize',resize);resize();stats();
+const $=id=>document.getElementById(id),canvas=$('map'),ctx=canvas.getContext('2d');
+let W=0,H=0,land={},credits=500,energy=120,mats=180,level=1,selected='hq',buildings=[],links=[],connectMode=false,connectFrom=null,missions=0,raids=0,toastTimer,logLines=['System online. Warte auf erste Produktion.'];
+const inv={ore:0,ingots:0,parts:0,stone:0,copper:0};
+const defs={
+hq:{name:'Kommandozentrale',cost:0,mat:0,def:2,power:0,color:'#a8c7d2'},
+power:{name:'Kraftwerk',cost:90,mat:35,def:0,power:18,color:'#58cce9'},
+factory:{name:'Werkstatt',cost:120,mat:50,def:1,power:-2,color:'#9bb8c2'},
+hangar:{name:'Hangar',cost:160,mat:65,def:1,power:-2,color:'#8aaec1'},
+turret:{name:'Schutz-Turm',cost:100,mat:45,def:5,power:-1,color:'#7898aa'},
+lab:{name:'Forschung',cost:140,mat:55,def:0,power:-3,color:'#9ad7e7'},
+radar:{name:'Radarstation',cost:80,mat:30,def:2,power:-1,color:'#64d9ed'},
+miner:{name:'Erz-Mine',cost:110,mat:35,power:-3,kind:'producer',out:'ore',rate:1.2,color:'#d5b078'},
+smelter:{name:'Schmelzofen',cost:130,mat:45,power:-4,kind:'processor',input:'ore',output:'ingots',rate:1,color:'#ff9c62'},
+constructor:{name:'Konstruktor',cost:150,mat:55,power:-5,kind:'processor',input:'ingots',output:'parts',rate:.65,color:'#7ed4b0'},
+storage:{name:'Materiallager',cost:80,mat:25,power:-.2,kind:'storage',color:'#b2c7d3'},
+conveyor:{name:'Förderband',cost:15,mat:5,power:0,kind:'belt',color:'#74d7ec'},
+solar:{name:'Solarfeld',cost:100,mat:30,power:7,color:'#e6c96f'}
+};
+function say(s){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',1900)}
+function log(s){logLines.unshift(new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' · '+s);logLines=logLines.slice(0,7);$('log').textContent=logLines.join('\n')}
+function update(){
+$('credits').textContent=Math.floor(credits);$('energy').textContent=Math.floor(energy);$('mats').textContent=Math.floor(mats);
+$('ore').textContent=Math.floor(inv.ore);$('ingots').textContent=Math.floor(inv.ingots);$('parts').textContent=Math.floor(inv.parts);
+$('inventory').innerHTML=Object.entries({Eisenerz:inv.ore,Eisenbarren:inv.ingots,Bauteile:inv.parts,Stein:inv.stone,Kupfer:inv.copper,'Baumaterial':mats}).map(([k,v])=>'<div class="metric"><span>'+k+'</span><b>'+Math.floor(v)+'</b></div>').join('');
+renderMachines();
+}
+function report(s){$('report').textContent=s}
+function resize(){const r=canvas.getBoundingClientRect();W=r.width;H=r.height;const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(W*d);canvas.height=Math.floor(H*d);ctx.setTransform(d,0,0,d,0,0);land={x:W*.5,y:H*.54,rx:Math.min(W*.39,330),ry:Math.min(H*.34,235)};draw()}
+function inside(x,y){const a=(x-land.x)/land.rx,b=(y-land.y)/land.ry;return a*a+b*b<.87}
+function project(x,y,z=0){return{x:x,y:y-z}}
+function draw(){
+ if(!W)return;ctx.clearRect(0,0,W,H);
+ for(let i=0;i<42;i++){ctx.strokeStyle='#6ddff018';ctx.beginPath();ctx.ellipse((i*137+20)%W,(i*83+40)%H,18,3,0,0,Math.PI*2);ctx.stroke()}
+ ctx.save();ctx.translate(land.x,land.y);
+ ctx.fillStyle='#020c13';ctx.beginPath();ctx.ellipse(6,17,land.rx*1.05,land.ry*1.06,0,0,Math.PI*2);ctx.fill();
+ const g=ctx.createLinearGradient(-land.rx,-land.ry,land.rx,land.ry);g.addColorStop(0,'#9bb77d');g.addColorStop(.52,'#527d59');g.addColorStop(1,'#2d594d');
+ ctx.fillStyle=g;ctx.strokeStyle='#d2c28e';ctx.lineWidth=13;ctx.beginPath();ctx.ellipse(0,0,land.rx,land.ry,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+ ctx.strokeStyle='#d6c69a';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-land.rx*.72,0);ctx.lineTo(land.rx*.72,0);ctx.moveTo(0,-land.ry*.68);ctx.lineTo(0,land.ry*.68);ctx.stroke();
+ for(let n=0;n<34;n++){const a=n*2.4,rr=.68+(n%7)*.035,x=Math.cos(a)*land.rx*rr,y=Math.sin(a)*land.ry*rr;ctx.fillStyle='#214d3a';ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill();ctx.fillStyle='#69945f';ctx.beginPath();ctx.arc(x-2,y-2,4,0,7);ctx.fill()}
+ ctx.restore();
+ for(let row=-2;row<=2;row++)for(let col=-3;col<=3;col++){const gx=land.x+col*land.rx*.205,gy=land.y+row*land.ry*.26;if(inside(gx,gy)){ctx.strokeStyle='#e7f5ca33';ctx.setLineDash([3,5]);ctx.strokeRect(gx-24,gy-17,48,34);ctx.setLineDash([])}}
+ // Conveyor links are drawn as elevated industrial pipes/belts.
+ links.forEach(l=>{const a=buildings.find(b=>b.id===l.a),b=buildings.find(b=>b.id===l.b);if(!a||!b)return;ctx.strokeStyle='#142d39';ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(a.x,a.y-15);ctx.lineTo(b.x,b.y-15);ctx.stroke();ctx.strokeStyle='#65d9ee';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(a.x,a.y-17);ctx.lineTo(b.x,b.y-17);ctx.stroke();ctx.setLineDash([])});
+ buildings.forEach(b=>{
+ const d=defs[b.type];ctx.save();ctx.translate(b.x,b.y);
+ ctx.fillStyle='#142b36';ctx.beginPath();ctx.ellipse(0,15,27,9,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#253f4c';ctx.fillRect(-22,-7,44,25);ctx.fillStyle=d.color;ctx.fillRect(-19,-18,38,14);
+ ctx.fillStyle='#d3e4e8';ctx.fillRect(-14,-24,28,6);ctx.fillStyle='#5de0ff';ctx.fillRect(-5,-13,10,5);
+ if(b.type==='hq'){ctx.fillStyle='#d5e0df';ctx.fillRect(-13,-31,26,12);ctx.fillStyle='#55d8fa';ctx.fillRect(-3,-29,6,6)}
+ if(b.type==='turret'){ctx.fillStyle='#526c7a';ctx.fillRect(-4,-35,8,24);ctx.fillRect(-15,-29,30,5)}
+ if(b.type==='miner'){ctx.fillStyle='#c9a06a';ctx.fillRect(-5,-39,10,24);ctx.strokeStyle='#f0c77e';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-14,-34);ctx.lineTo(14,-34);ctx.stroke()}
+ if(b.type==='smelter'){ctx.fillStyle='#ff995d';ctx.fillRect(-8,-36,16,15);ctx.fillStyle='#ffd2a2';ctx.fillRect(-4,-32,8,7)}
+ if(b.type==='constructor'){ctx.fillStyle='#75ddb2';ctx.fillRect(-14,-34,28,13);ctx.fillStyle='#193c36';ctx.fillRect(-8,-30,16,6)}
+ if(b.type==='storage'){ctx.fillStyle='#a8bdc9';ctx.fillRect(-15,-34,30,15);ctx.strokeStyle='#d6e7ed';ctx.strokeRect(-15,-34,30,15)}
+ if(b.type==='power'||b.type==='solar'){ctx.strokeStyle=d.color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-15,12,Math.PI,Math.PI*2);ctx.stroke()}
+ if(b.type==='factory'){ctx.fillStyle='#bacbd0';ctx.fillRect(-13,-36,6,17);ctx.fillRect(7,-36,6,17)}
+ if(b.type==='radar'||b.type==='lab'){ctx.strokeStyle=d.color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-25,11,Math.PI,Math.PI*2);ctx.stroke()}
+ if(connectMode&&connectFrom===b.id){ctx.strokeStyle='#ffe18c';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-10,31,0,Math.PI*2);ctx.stroke()}
+ ctx.fillStyle='#f4fbff';ctx.font='10px Arial';ctx.textAlign='center';ctx.fillText(d.name,0,37);
+ if(b.type==='miner'||b.type==='smelter'||b.type==='constructor'||b.type==='storage'){ctx.fillStyle=b.active?'#75e0ad':'#ffb36b';ctx.beginPath();ctx.arc(20,-25,3,0,Math.PI*2);ctx.fill()}
+ ctx.restore();
+ });
+}
+function choose(type){selected=type;document.querySelectorAll('.build[data-type]').forEach(b=>b.classList.toggle('active',b.dataset.type===type));$('hint').textContent=type==='conveyor'?'Förderband-Modus: Tippe zwei Maschinen nacheinander an, um sie zu verbinden.':type==='expand'?'Tippe auf die Insel, um Küstenfläche freizuschalten.':'Tippe auf einen freien Insel-Bauplatz, um '+defs[type].name+' zu platzieren.'}
+document.querySelectorAll('[data-type]').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.type)));
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));if(b.dataset.tab==='factory')renderMachines()});
+function nearest(x,y){let best=null,dist=42;buildings.forEach(b=>{const d=Math.hypot(b.x-x,b.y-y);if(d<dist){dist=d;best=b}});return best}
+canvas.addEventListener('pointerdown',e=>{
+ const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ const hit=nearest(x,y);
+ if(connectMode||selected==='conveyor'){
+  if(!hit||!['miner','smelter','constructor','storage'].includes(hit.type)){say('Tippe eine Produktionsmaschine an.');return}
+  if(!connectFrom){connectFrom=hit.id;$('connectStatus').textContent='Start: '+defs[hit.type].name+'. Jetzt Zielmaschine antippen.';draw();return}
+  if(connectFrom===hit.id){connectFrom=null;$('connectStatus').textContent='Auswahl aufgehoben.';draw();return}
+  if(links.some(l=>l.a===connectFrom&&l.b===hit.id)){say('Diese Verbindung existiert bereits.');connectFrom=null;draw();return}
+  links.push({a:connectFrom,b:hit.id});connectFrom=null;log('Förderband-Verbindung erstellt.');$('connectStatus').textContent='Verbindung erstellt. Du kannst weitere Maschinen verbinden.';draw();return;
+ }
+ if(selected==='expand'){if(credits<180||mats<40){say('Nicht genug Ressourcen');return}credits-=180;mats-=40;land.rx=Math.min(land.rx+22,W*.46);land.ry=Math.min(land.ry+15,H*.43);level++;say('Insel erweitert!');report('Neue Küstenfläche erschlossen.');update();draw();return}
+ if(!inside(x,y)){say('Bitte auf der Insel bauen.');return}
+ if(hit||buildings.some(b=>Math.hypot(b.x-x,b.y-y)<48)){say('Bauplatz belegt.');return}
+ const d=defs[selected];if(!d||credits<d.cost||mats<d.mat){say('Nicht genug Credits oder Baumaterial.');return}
+ credits-=d.cost;mats-=d.mat;buildings.push({id:'m'+Date.now()+Math.random().toString(16).slice(2,5),x,y,type:selected,buffer:0,active:false});
+ say(d.name+' gebaut!');log(d.name+' wurde errichtet.');report(d.name+' fertiggestellt.');update();draw();
+});
+$('connectMode').onclick=()=>{connectMode=!connectMode;connectFrom=null;$('connectMode').textContent='🔗 VERBINDEN: '+(connectMode?'AN':'AUS');$('connectMode').classList.toggle('active',connectMode);$('connectStatus').textContent=connectMode?'Zuerst Quellmaschine, danach Zielmaschine antippen.':'Verbinde Mine → Schmelzofen → Konstruktor → Lager.';draw()};
+$('cancelConnect').onclick=()=>{connectFrom=null;connectMode=false;$('connectMode').textContent='🔗 VERBINDEN: AUS';$('connectMode').classList.remove('active');$('connectStatus').textContent='Verbindung abgebrochen.';draw()};
+function renderMachines(){
+ const el=$('machineList'),ms=buildings.filter(b=>['miner','smelter','constructor','storage'].includes(b.type));
+ if(!ms.length){el.innerHTML='<div class="muted">Noch keine Produktionsmaschinen gebaut. Baue zuerst eine Erz-Mine.</div>';return}
+ el.innerHTML=ms.map(b=>{const d=defs[b.type],status=b.active?'LÄUFT':'WARTET';const pct=Math.min(100,(b.buffer||0)*100);return '<div class="machine"><strong>'+d.name+' · '+status+'</strong><small>'+(b.type==='miner'?'Produktion: '+d.rate.toFixed(1)+' Erz/s':b.type==='smelter'?'Verbrauch: 1 Erz → 1 Barren':b.type==='constructor'?'Verbrauch: 1 Barren → 1 Bauteil':'Lager nimmt verbundene Produkte auf')+'</small><div class="bar"><i style="width:'+pct+'%"></i></div></div>'}).join('');
+}
+function transfer(){
+ links.forEach(l=>{const a=buildings.find(b=>b.id===l.a),b=buildings.find(b=>b.id===l.b);if(!a||!b)return;
+ if(a.type==='miner'&&b.type==='smelter'){const n=Math.min(inv.ore,1.5);inv.ore-=n;b.buffer=(b.buffer||0)+n}
+ else if(a.type==='smelter'&&b.type==='constructor'){const n=Math.min(inv.ingots,1.2);inv.ingots-=n;b.buffer=(b.buffer||0)+n}
+ else if((a.type==='constructor'||a.type==='smelter'||a.type==='miner')&&b.type==='storage'){const key=a.type==='constructor'?'parts':a.type==='smelter'?'ingots':'ore';const n=Math.min(inv[key],2);inv[key]-=n;inv[key==='parts'?'parts':key]+=n; b.buffer=(b.buffer||0)+n}
+ });
+}
+function simulate(){
+ const gen=buildings.reduce((n,b)=>n+(defs[b.type].power>0?defs[b.type].power:0),0);
+ const use=buildings.reduce((n,b)=>n+(defs[b.type].power<0?-defs[b.type].power:0),0);
+ energy=Math.min(999,energy+(gen-use)*.12);
+ buildings.forEach(b=>{const d=defs[b.type];b.active=false;
+  if(b.type==='miner'&&energy>0){inv.ore=Math.min(999,inv.ore+d.rate*.7);b.active=true}
+  if(b.type==='smelter'&&energy>0&&b.buffer>=1){b.buffer-=1;inv.ingots=Math.min(999,inv.ingots+1);b.active=true;log('Schmelzofen: 1 Eisenbarren produziert.')}
+  if(b.type==='constructor'&&energy>0&&b.buffer>=1){b.buffer-=1;inv.parts=Math.min(999,inv.parts+1);b.active=true;log('Konstruktor: 1 Bauteil produziert.')}
+ });
+ transfer();
+ // Connected storage receives buffered materials and stores a visible stock count.
+ buildings.filter(b=>b.type==='storage').forEach(b=>{if(b.buffer>=1){const incoming=links.map(l=>({l,a:buildings.find(x=>x.id===l.a)})).filter(x=>x.l.b===b.id&&x.a);incoming.forEach(({a})=>{if(a.type==='constructor'){inv.parts=Math.min(999,inv.parts+b.buffer);b.buffer=0}})}});
+ credits+=buildings.reduce((n,b)=>n+(b.type==='factory'?1.1:0),0);
+ update();draw();
+}
+$('upgrade').onclick=()=>{const cost=level*160;if(credits<cost||mats<level*45){say('Ressourcen fehlen.');return}credits-=cost;mats-=level*45;level++;land.rx=Math.min(land.rx+9,W*.45);land.ry=Math.min(land.ry+6,H*.42);say('Insel-Stufe '+level+' erreicht.');report('Infrastruktur verbessert.');update();draw()};
+$('mission').onclick=()=>{missions++;const reward=100+missions*25;credits+=reward;mats+=25;energy+=15;say('Mission abgeschlossen! +'+reward+' Credits');report('Mission '+missions+' abgeschlossen. Belohnung: '+reward+' Credits und 25 Baumaterial.');log('Mission abgeschlossen · Ressourcen erhalten.');update()};
+$('raid').onclick=()=>{raids++;const defense=buildings.reduce((a,b)=>a+(defs[b.type].def||0),0);if(defense>=raids*3){const reward=70+raids*15;credits+=reward;mats+=12;say('Angriff abgewehrt! +'+reward);report('Angriff abgewehrt. Verteidigung erfolgreich.')}else{credits=Math.max(0,credits-35);say('Verteidigung zu schwach!');report('Warnung: Mehr Schutz-Türme errichten.')}update()};
+window.addEventListener('resize',resize);resize();update();setInterval(simulate,1000);
 })();
 </script></body></html>
