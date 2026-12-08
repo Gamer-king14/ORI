@@ -16,6 +16,11 @@
 #builds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.build-card{position:relative;min-width:0;min-height:77px;padding:11px 10px;border:1px solid rgba(110,184,211,.2);border-radius:13px;background:linear-gradient(145deg,rgba(24,56,76,.88),rgba(9,29,44,.94));text-align:left;cursor:pointer;transition:transform .16s,border-color .16s,background .16s;overflow:hidden}.build-card:before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:transparent}.build-card:hover{border-color:#5acbe5;transform:translateY(-1px)}.build-card.active{border-color:#6be4ff;background:linear-gradient(145deg,#15516a,#10354a);box-shadow:0 0 0 1px #58d8f533,0 8px 22px #1bb8d51a}.build-card.active:before{background:var(--cyan)}.build-icon{font-size:18px;display:block;margin-bottom:5px}.build-name{display:block;font-size:11px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}.build-cost{display:block;margin-top:6px;color:#9eb8c7;font-size:9px;letter-spacing:.3px}.build-cost b{color:#e6d39e;font-weight:700}
 #actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.action{min-height:42px;border:1px solid var(--line);border-radius:11px;background:rgba(17,48,66,.85);font-size:11px;font-weight:800;text-align:left;padding:10px;cursor:pointer}.action.primary{border-color:#368eaa;background:linear-gradient(135deg,#12526c,#10374e)}.action:active,.build-card:active{transform:scale(.98)}
 #selectedInfo{padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(3,14,24,.55);font-size:11px;line-height:1.5;color:#b9cbd5;min-height:55px}#selectedInfo strong{color:#effaff}.status-line{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:10px;margin-top:10px}.status-line b{color:#d8eaf1}
+.production-box{padding:11px;border:1px solid #286078;border-radius:12px;background:linear-gradient(145deg,#0b2a3a,#071b29);font-size:10px;line-height:1.55;color:#b9d8e5;min-height:54px}
+.production-stock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.production-stock div{padding:8px 6px;border:1px solid #24495c;border-radius:9px;background:#061722;text-align:center}
+.production-stock span{display:block;color:#8eafbe;font-size:9px}
+.production-stock b{display:block;color:#8ce9ff;font-size:16px;margin-top:3px}
 #hint{position:fixed;z-index:4;left:16px;bottom:16px;display:flex;gap:14px;align-items:center;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(5,18,30,.76);backdrop-filter:blur(14px);color:#c1d4de;font-size:10px;box-shadow:0 12px 32px #0003;pointer-events:none}.hint-item{display:flex;align-items:center;gap:6px;white-space:nowrap}.hint-key{display:inline-grid;place-items:center;min-width:20px;height:20px;border:1px solid #ffffff25;border-radius:6px;background:#ffffff0b;color:var(--cyan);font-weight:800}
 #toast{position:fixed;z-index:10;left:50%;bottom:82px;transform:translate(-50%,14px);opacity:0;pointer-events:none;padding:11px 16px;border:1px solid #5ccfe766;border-radius:12px;background:rgba(5,22,34,.95);box-shadow:0 12px 36px #0005;color:#eafaff;font-size:12px;font-weight:700;transition:opacity .2s,transform .2s;max-width:min(90vw,460px);text-align:center}#toast.show{opacity:1;transform:translate(-50%,0)}
 #menuToggle{display:none;position:fixed;z-index:8;right:14px;top:14px;border:1px solid var(--line);border-radius:11px;padding:10px 13px;background:#0a2335}
@@ -33,6 +38,9 @@
   <div class="resource"><label>CREDITS</label><strong class="gold" id="credits">500</strong></div>
   <div class="resource"><label>ENERGIE</label><strong class="cyan" id="energy">120</strong></div>
   <div class="resource"><label>MATERIAL</label><strong class="green" id="material">100</strong></div>
+  <div class="resource"><label>ERZ</label><strong class="gold" id="ore">0</strong></div>
+  <div class="resource"><label>BARREN</label><strong class="cyan" id="ingots">0</strong></div>
+  <div class="resource"><label>BAUTEILE</label><strong class="green" id="parts">0</strong></div>
  </div>
 </header>
 <button id="menuToggle">☰  BAUMENÜ</button>
@@ -46,7 +54,20 @@
   <button class="build-card" data-type="tower"><span class="build-icon">⬡</span><span class="build-name">Sicherheits-Turm</span><span class="build-cost"><b>100 C</b> · 45 M</span></button>
   <button class="build-card" data-type="lab"><span class="build-icon">⌬</span><span class="build-name">Forschungslabor</span><span class="build-cost"><b>140 C</b> · 55 M</span></button>
   <button class="build-card" data-type="radar"><span class="build-icon">◉</span><span class="build-name">Radarstation</span><span class="build-cost"><b>80 C</b> · 30 M</span></button>
+  <button class="build-card" data-type="miner"><span class="build-icon">⛏</span><span class="build-name">Erz-Mine</span><span class="build-cost"><b>110 C</b> · 35 M</span></button>
+  <button class="build-card" data-type="smelter"><span class="build-icon">♨</span><span class="build-name">Schmelzofen</span><span class="build-cost"><b>130 C</b> · 45 M</span></button>
+  <button class="build-card" data-type="constructor"><span class="build-icon">⚙</span><span class="build-name">Konstruktor</span><span class="build-cost"><b>150 C</b> · 55 M</span></button>
+  <button class="build-card" data-type="storage"><span class="build-icon">▣</span><span class="build-name">Materiallager</span><span class="build-cost"><b>80 C</b> · 25 M</span></button>
+  <button class="build-card" data-type="solar"><span class="build-icon">☀</span><span class="build-name">Solarfeld</span><span class="build-cost"><b>100 C</b> · 30 M</span></button>
  </div>
+ <div class="section">INDUSTRIELLE PRODUKTION</div>
+ <div id="factoryStatus" class="production-box">Baue eine Erz-Mine, einen Schmelzofen und einen Konstruktor, um eine automatische Produktionskette zu starten.</div>
+ <div class="production-stock">
+  <div><span>Eisenerz</span><b id="stockOre">0</b></div>
+  <div><span>Eisenbarren</span><b id="stockIngots">0</b></div>
+  <div><span>Bauteile</span><b id="stockParts">0</b></div>
+ </div>
+ <button class="action primary full" id="convertParts" style="margin-top:8px">Bauteile zu Baumaterial verarbeiten</button>
  <div class="section">KOMMANDOZENTRALE</div>
  <div id="actions"><button class="action primary" id="upgrade">↗  Insel-Upgrade</button><button class="action" id="mission">◎  Auftrag starten</button><button class="action" id="defend">⬡  Insel sichern</button><button class="action" id="save">▣  Spiel speichern</button></div>
  <div class="section">SYSTEMSTATUS</div>
@@ -139,15 +160,42 @@ function createBuilding(type,x,z){
   cylinder(g,.08,.12,1.25,mats.dark,0,3.08,0,10);
   const dish=new THREE.Mesh(new THREE.SphereGeometry(.58,20,14,0,Math.PI*2,0,Math.PI/2),mats.cyan);dish.position.y=3.78;dish.rotation.x=-.48;g.add(dish);
   cylinder(g,.035,.035,.55,mats.gold,0,4.15,0,8);
+ }else if(type==='miner'){
+  box(g,1.7,.55,1.65,mats.dark,0,1.55,0);box(g,1.35,.8,1.2,mats.roof,0,2.2,0);
+  cylinder(g,.16,.22,1.15,mats.gold,0,3.05,0,10);cylinder(g,.34,.34,.12,mats.cyan,0,3.68,0,12);
+  for(let i=0;i<3;i++)box(g,.12,.65,.12,mats.gold,-.55+i*.55,1.85,.78);
+ }else if(type==='smelter'){
+  box(g,1.85,1.1,1.55,mats.dark,0,1.85,0);box(g,1.55,.18,1.3,mats.roof,0,2.5,0);
+  for(let i=0;i<2;i++){cylinder(g,.27,.32,.9,mats.gold,-.48+i*.96,3.0,0,12);cylinder(g,.18,.18,.12,mats.cyan,-.48+i*.96,3.52,0,12)}
+  box(g,.75,.55,.08,mats.cyan,0,1.85,.82);
+ }else if(type==='constructor'){
+  box(g,1.9,1.0,1.6,mats.wall,0,1.8,0);box(g,2.05,.16,1.75,mats.roof,0,2.38,0);
+  box(g,.65,.72,.72,mats.dark,0,2.82,0);cylinder(g,.28,.28,.14,mats.cyan,0,3.26,0,12);
+  for(let i=0;i<3;i++)box(g,.13,.55,.13,mats.gold,-.6+i*.6,1.8,.85);
+ }else if(type==='storage'){
+  box(g,1.9,1.45,1.7,mats.wall,0,2.0,0);box(g,2.02,.16,1.82,mats.roof,0,2.82,0);
+  for(let i=0;i<3;i++){box(g,.48,.9,.08,mats.dark,-.62+i*.62,1.95,.88);box(g,.38,.07,.1,mats.cyan,-.62+i*.62,2.2,.94)}
+ }else if(type==='solar'){
+  box(g,.55,.45,.55,mats.dark,0,1.45,0);
+  for(let i=0;i<3;i++){const panel=box(g,1.05,.08,.72,mats.glass,(i-1)*.92,1.9,0);panel.rotation.z=-.22;box(g,1.0,.025,.04,mats.cyan,(i-1)*.92,1.95,0)}
  }
  g.position.set(x,surfaceY(x,z)-.97,z);island.add(g);return g;
 }
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshBasicMaterial({visible:false}));ground.rotation.x=-Math.PI/2;ground.position.y=1.02;scene.add(ground);
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
 let credits=500,energy=120,material=100,level=1,defense=0,selected=null,buildings=[],toastTimer=0,missionCompleted=false;
-const costs={power:[90,35],factory:[120,50],hangar:[160,65],tower:[100,45],lab:[140,55],radar:[80,30]};
-const names={hq:'Kommandozentrale',power:'Energiewerk',factory:'Industrie-Werkstatt',hangar:'Hangar',tower:'Sicherheits-Turm',lab:'Forschungslabor',radar:'Radarstation'};
-function updateUI(){$('credits').textContent=Math.floor(credits);$('energy').textContent=Math.floor(energy);$('material').textContent=Math.floor(material);$('level').textContent=level;$('defense').textContent=defense;$('buildingCount').textContent=buildings.length+1}
+const inventory={ore:0,ingots:0,parts:0};
+const costs={power:[90,35],factory:[120,50],hangar:[160,65],tower:[100,45],lab:[140,55],radar:[80,30],miner:[110,35],smelter:[130,45],constructor:[150,55],storage:[80,25],solar:[100,30]};
+const names={hq:'Kommandozentrale',power:'Energiewerk',factory:'Industrie-Werkstatt',hangar:'Hangar',tower:'Sicherheits-Turm',lab:'Forschungslabor',radar:'Radarstation',miner:'Erz-Mine',smelter:'Schmelzofen',constructor:'Konstruktor',storage:'Materiallager',solar:'Solarfeld'};
+function updateUI(){
+ $('credits').textContent=Math.floor(credits);$('energy').textContent=Math.floor(energy);$('material').textContent=Math.floor(material);$('level').textContent=level;$('defense').textContent=defense;$('buildingCount').textContent=buildings.length+1;
+ $('ore').textContent=Math.floor(inventory.ore);$('ingots').textContent=Math.floor(inventory.ingots);$('parts').textContent=Math.floor(inventory.parts);
+ $('stockOre').textContent=Math.floor(inventory.ore);$('stockIngots').textContent=Math.floor(inventory.ingots);$('stockParts').textContent=Math.floor(inventory.parts);
+ const hasMine=buildings.some(b=>b.type==='miner'),hasSmelter=buildings.some(b=>b.type==='smelter'),hasConstructor=buildings.some(b=>b.type==='constructor'),hasStorage=buildings.some(b=>b.type==='storage');
+ $('factoryStatus').textContent=hasMine&&hasSmelter&&hasConstructor
+ ? 'PRODUKTIONSKETTE AKTIV · Mine fördert Erz, der Schmelzofen verarbeitet es zu Barren und der Konstruktor fertigt daraus Bauteile.' 
+ : 'Noch nicht vollständig: '+[!hasMine?'Erz-Mine':'',!hasSmelter?'Schmelzofen':'',!hasConstructor?'Konstruktor':''].filter(Boolean).join(' → ')+'. Baue die fehlenden Maschinen. Ein Materiallager erhöht die Lagerkapazität.';
+}
 function notify(text){const t=$('toast');t.textContent=text;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2300)}
 function info(title,body){$('selectedInfo').innerHTML='<strong>'+title+'</strong><br>'+body}
 function clearSelection(){selected=null;document.querySelectorAll('.build-card').forEach(b=>b.classList.remove('active'))}
@@ -159,7 +207,7 @@ function placeAt(clientX,clientY){
  const hit=ray.intersectObject(ground)[0];if(!hit)return;const x=hit.point.x,z=hit.point.z;
  if(x*x+z*z>170){notify('Bauplatz liegt außerhalb der Insel.');return}
  if(buildings.some(b=>Math.hypot(b.x-x,b.z-z)<2.45)){notify('Dieser Bauplatz ist bereits belegt.');return}
- const cost=costs[selected];if(credits<cost[0]||material<cost[1]){notify('Nicht genügend Credits oder Material.');return}
+ const cost=costs[selected];if(!cost){notify('Dieses Gebäude kann nicht gebaut werden.');return}if(credits<cost[0]||material<cost[1]){notify('Nicht genügend Credits oder Material.');return}
  credits-=cost[0];material-=cost[1];const mesh=createBuilding(selected,x,z);buildings.push({type:selected,x,z,mesh});
  if(selected==='tower')defense+=2;if(selected==='radar')defense+=1;
  info(names[selected]+' errichtet','Das Gebäude ist einsatzbereit. Wähle das nächste Bauprojekt.');notify(names[selected]+' erfolgreich errichtet.');clearSelection();updateUI();
@@ -180,9 +228,20 @@ renderer.domElement.addEventListener('touchend',()=>lastTouch=0);
 $('upgrade').onclick=()=>{if(credits<180||material<60){notify('Für das Upgrade brauchst du 180 Credits und 60 Material.');return}credits-=180;material-=60;level++;info('Insel-Ausbau Stufe '+level,'Dein Außenposten wurde weiterentwickelt.');notify('Insel-Ausbau abgeschlossen.');updateUI()};
 $('mission').onclick=()=>{if(missionCompleted){notify('Dieser Auftrag wurde bereits abgeschlossen. Neue Aufträge kommen später.');return}missionCompleted=true;credits+=75;material+=18;energy=Math.max(0,energy-10);$('mission').textContent='✓ Auftrag erledigt';$('mission').disabled=true;$('mission').style.opacity='.55';info('Auftrag abgeschlossen','Versorgungsgüter wurden gesichert. Belohnung einmalig: 75 Credits und 18 Material.');notify('Auftrag einmalig abgeschlossen: +75 Credits · +18 Material');updateUI()};
 $('defend').onclick=()=>{if(defense<1){notify('Errichte zuerst einen Sicherheits-Turm oder eine Radarstation.');return}credits+=35;info('Sicherheitsprotokoll aktiv','Die Inselabwehr wurde überprüft. Bereitschaftsbonus: 35 Credits.');notify('Inselstatus: gesichert · +35 Credits');updateUI()};
-$('save').onclick=()=>{try{localStorage.setItem('titan-save-v1',JSON.stringify({credits,energy,material,level,defense,buildings:buildings.map(b=>({type:b.type,x:b.x,z:b.z}))}));notify('Spielstand auf diesem Gerät gespeichert.')}catch(e){notify('Speichern ist in diesem Browser nicht verfügbar.')}};
+$('save').onclick=()=>{try{localStorage.setItem('titan-save-v1',JSON.stringify({credits,energy,material,level,defense,inventory,buildings:buildings.map(b=>({type:b.type,x:b.x,z:b.z}))}));notify('Spielstand auf diesem Gerät gespeichert.')}catch(e){notify('Speichern ist in diesem Browser nicht verfügbar.')}};
 $('menuToggle').onclick=()=>$('panel').classList.toggle('open');
-setInterval(()=>{credits+=2;energy=Math.min(999,energy+1);updateUI()},4500);
+$('convertParts').onclick=()=>{if(inventory.parts<2){notify('Du brauchst mindestens 2 Bauteile.');return}const amount=Math.floor(inventory.parts/2);inventory.parts-=amount*2;material+=amount*3;notify('Produktion abgeschlossen: +'+(amount*3)+' Baumaterial.');updateUI()};
+setInterval(()=>{
+ credits+=2;
+ const powerBuildings=buildings.filter(b=>b.type==='power').length+buildings.filter(b=>b.type==='solar').length*2;
+ energy=Math.min(999,energy+1+powerBuildings*2);
+ const hasMine=buildings.some(b=>b.type==='miner'),hasSmelter=buildings.some(b=>b.type==='smelter'),hasConstructor=buildings.some(b=>b.type==='constructor');
+ const capacity=buildings.some(b=>b.type==='storage')?250:60;
+ if(hasMine&&energy>=3&&inventory.ore<capacity){inventory.ore+=1;energy-=3}
+ if(hasSmelter&&inventory.ore>=2&&energy>=4&&inventory.ingots<capacity){inventory.ore-=2;inventory.ingots+=1;energy-=4}
+ if(hasConstructor&&inventory.ingots>=1&&energy>=5&&inventory.parts<capacity){inventory.ingots-=1;inventory.parts+=1;energy-=5}
+ updateUI();
+},3000);
 function animate(){requestAnimationFrame(animate);waterRing.rotation.z+=.0006;renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 setTimeout(()=>{$('loading').style.opacity='0';setTimeout(()=>$('loading')?.remove(),450)},350);
