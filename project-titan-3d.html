@@ -84,7 +84,7 @@ const cliff=new THREE.Mesh(new THREE.CylinderGeometry(15.1,14.4,1.7,96,3,true),c
 const rim=new THREE.Mesh(new THREE.TorusGeometry(14.85,.35,12,120),new THREE.MeshStandardMaterial({color:0xd9c38b,roughness:.8}));rim.rotation.x=Math.PI/2;rim.position.y=-.12;island.add(rim);
 const beach=new THREE.Mesh(new THREE.TorusGeometry(13.95,.18,8,120),new THREE.MeshStandardMaterial({color:0xa8bd83,roughness:1}));beach.rotation.x=Math.PI/2;beach.position.y=.96;island.add(beach);
 const pathMat=new THREE.MeshStandardMaterial({color:0x9b9b7c,roughness:1});
-function road(points,width){const curve=new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(v[0],1.02,v[1])));const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,64,width,6,false),pathMat);tube.receiveShadow=true;island.add(tube)}
+function surfaceY(x,z){const r=Math.min(.999,Math.sqrt(x*x+z*z)/15.3);return .35+2.907*Math.sqrt(1-r*r)+Math.sin(x*.72+z*.43)*.10+Math.cos(z*.91-x*.31)*.075}\nfunction road(points,width){const curve=new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(v[0],surfaceY(v[0],v[1])+.05,v[1])));const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,64,width,6,false),pathMat);tube.receiveShadow=true;island.add(tube)}
 road([[-8,2],[-5,1],[-2,0],[1,-1],[5,-3],[7,-5]],.23);
 road([[-2,0],[-2,3],[-1,6],[1,8]],.16);
 const mats={
@@ -99,7 +99,7 @@ const mats={
  trunk:new THREE.MeshStandardMaterial({color:0x55452f,roughness:1})
 };
 const nature=new THREE.Group();island.add(nature);
-for(let i=0;i<42;i++){const a=i*2.399,r=10.4+(i%5)*.48,x=Math.cos(a)*r,z=Math.sin(a)*r;const g=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.08,.14,.62,7),mats.trunk);trunk.position.y=1.12;g.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.42+(i%3)*.08,1),mats.leaf);crown.position.y=1.58;crown.scale.set(1,1.25,1);g.add(crown);g.position.set(x,0,z);g.traverse(o=>{if(o.isMesh)o.castShadow=true});nature.add(g)}
+for(let i=0;i<42;i++){const a=i*2.399,r=10.4+(i%5)*.48,x=Math.cos(a)*r,z=Math.sin(a)*r;const g=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.08,.14,.62,7),mats.trunk);trunk.position.y=1.12;g.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.42+(i%3)*.08,1),mats.leaf);crown.position.y=1.58;crown.scale.set(1,1.25,1);g.add(crown);g.position.set(x,surfaceY(x,z)-.81,z);g.traverse(o=>{if(o.isMesh)o.castShadow=true});nature.add(g)}
 // Small shoreline rocks and decorative beacons create scale and visual rhythm.
 for(let i=0;i<18;i++){const a=i*Math.PI*2/18,r=14.1;const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.23+(i%3)*.08,0),cliffMat);rock.position.set(Math.cos(a)*r,.95,Math.sin(a)*r);rock.scale.y=.7;rock.castShadow=true;island.add(rock)}
 function box(parent,w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
@@ -138,7 +138,7 @@ function createBuilding(type,x,z){
   const dish=new THREE.Mesh(new THREE.SphereGeometry(.58,20,14,0,Math.PI*2,0,Math.PI/2),mats.cyan);dish.position.y=3.78;dish.rotation.x=-.48;g.add(dish);
   cylinder(g,.035,.035,.55,mats.gold,0,4.15,0,8);
  }
- g.position.set(x,0,z);island.add(g);return g;
+ g.position.set(x,surfaceY(x,z)-.97,z);island.add(g);return g;
 }
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshBasicMaterial({visible:false}));ground.rotation.x=-Math.PI/2;ground.position.y=1.02;scene.add(ground);
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
