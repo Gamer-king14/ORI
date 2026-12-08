@@ -140,7 +140,7 @@ $('cancelConnect').onclick=()=>{connectFrom=null;connectMode=false;$('connectMod
 function renderMachines(){
  const el=$('machineList'),ms=buildings.filter(b=>['miner','smelter','constructor','storage'].includes(b.type));
  if(!ms.length){el.innerHTML='<div class="muted">Noch keine Produktionsmaschinen gebaut. Baue zuerst eine Erz-Mine.</div>';return}
- el.innerHTML=ms.map(b=>{const d=defs[b.type],status=b.active?'LÄUFT':'WARTET';const pct=Math.min(100,(b.buffer||0)*100);return '<div class="machine"><strong>'+d.name+' · '+status+'</strong><small>'+(b.type==='miner'?'Produktion: '+d.rate.toFixed(1)+' Erz/s':b.type==='smelter'?'Verbrauch: 1 Erz → 1 Barren':b.type==='constructor'?'Verbrauch: 1 Barren → 1 Bauteil':'Lager nimmt verbundene Produkte auf')+'</small><div class="bar"><i style="width:'+pct+'%"></i></div></div>'}).join('');
+ el.innerHTML=ms.map(b=>{const d=defs[b.type],status=b.active?'LÄUFT':'WARTET';const pct=Math.min(100,(b.buffer||0)*100);return '<div class="machine"><strong>'+d.name+' · '+status+'</strong><small>'+(b.type==='miner'?'Produktion: '+d.rate.toFixed(1)+' Erz/s':b.type==='smelter'?'Verbrauch: 1 Erz → 1 Barren':b.type==='constructor'?'Verbrauch: 1 Barren → 1 Bauteil':'Eingelagert: '+Math.floor(b.buffer||0)+' Einheiten')+'</small><div class="bar"><i style="width:'+pct+'%"></i></div></div>'}).join('');
 }
 function transfer(){
  links.forEach(l=>{const a=buildings.find(b=>b.id===l.a),b=buildings.find(b=>b.id===l.b);if(!a||!b)return;
