@@ -1,103 +1,188 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>PROJECT TITAN 3D – Island Command</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#071522">
+<title>PROJECT TITAN — Island Command</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#061521;color:#eaf8ff;font-family:Arial,sans-serif;touch-action:none}
-#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
-#top{position:fixed;top:12px;left:12px;display:flex;gap:8px;flex-wrap:wrap;z-index:3;max-width:calc(100% - 24px)}
-.stat{background:#071d2de8;border:1px solid #2387a8;border-radius:12px;padding:9px 12px;min-width:76px;font-size:11px;color:#b8d5e4}.stat b{display:block;color:#70e5ff;font-size:17px;margin-top:3px}
-#panel{position:fixed;right:12px;top:12px;bottom:12px;width:278px;overflow:auto;background:#061827ed;border:1px solid #23617b;border-radius:18px;padding:16px;z-index:4;backdrop-filter:blur(12px)}
-h1{font-size:21px;letter-spacing:2px;color:#79e6ff;margin:0 0 4px}small{color:#9bbdcc}.section{color:#56d9fa;font-weight:bold;letter-spacing:1.5px;font-size:12px;margin:20px 0 10px}
-#builds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}#panel{min-width:0;overflow-x:hidden}#builds button{min-width:0;overflow-wrap:anywhere;word-break:normal}
-button{color:#eaf8ff;background:linear-gradient(145deg,#123b53,#0b293c);border:1px solid #2588a8;border-radius:11px;padding:11px 9px;font-weight:bold;text-align:left;min-height:58px;font-size:13px}
-button:active,button.active{background:#096184;border-color:#76eaff}button span{display:block;color:#a8c9d8;font-size:10px;font-weight:normal;margin-top:5px}
-#actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}#actions button{min-height:43px}
-#message{margin-top:12px;background:#03121e;padding:12px;border-radius:10px;color:#b9d1de;font-size:12px;line-height:1.5;min-height:50px}
-#hint{position:fixed;left:14px;bottom:14px;z-index:3;background:#061827dc;border-radius:10px;padding:10px 13px;color:#b9d1de;font-size:12px;max-width:calc(100% - 310px)}
-#toggle{display:none;position:fixed;right:12px;top:12px;z-index:6}
-@media(max-width:700px){#panel{top:auto;bottom:10px;left:10px;right:10px;width:auto;max-height:42%;padding:12px}#panel h1{font-size:18px}.section{margin:12px 0 8px}#builds{grid-template-columns:repeat(4,minmax(110px,1fr));overflow-x:auto}#builds button{min-width:110px;min-height:52px;padding:8px;font-size:12px}#actions{grid-template-columns:repeat(3,1fr)}#actions button{font-size:11px;padding:8px}#top{top:8px;left:8px;gap:5px}.stat{padding:7px 9px;min-width:65px;font-size:9px}.stat b{font-size:14px}#hint{bottom:calc(42% + 22px);left:10px;font-size:11px;max-width:calc(100% - 20px)}}
+:root{color-scheme:dark;--bg:#071522;--panel:rgba(8,23,37,.94);--line:rgba(111,194,221,.22);--cyan:#68e4ff;--muted:#91a9b9;--gold:#e7c77e;--green:#76d6a1}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#edf7fb;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;touch-action:none}button{font:inherit;color:inherit}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;outline:0}
+#topbar{position:fixed;z-index:5;top:14px;left:16px;right:366px;display:flex;align-items:center;gap:10px;pointer-events:none}.brand{display:flex;align-items:center;gap:10px;padding:9px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(5,18,30,.76);backdrop-filter:blur(16px);box-shadow:0 12px 32px #0003}.brand-mark{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:#061722;font-weight:900;background:linear-gradient(145deg,#8af0ff,#2c9fce);box-shadow:0 0 22px #36cfff55}.brand-name{font-size:13px;font-weight:900;letter-spacing:2px}.brand-sub{font-size:9px;color:var(--muted);letter-spacing:1.6px;margin-top:2px}
+#resources{display:flex;gap:8px;flex-wrap:wrap}.resource{min-width:88px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(5,18,30,.78);backdrop-filter:blur(14px);box-shadow:0 10px 24px #0002}.resource label{display:block;color:var(--muted);font-size:9px;letter-spacing:1.3px}.resource strong{display:block;margin-top:3px;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}.resource strong.cyan{color:var(--cyan)}.resource strong.gold{color:var(--gold)}.resource strong.green{color:var(--green)}
+#panel{position:fixed;z-index:6;top:14px;right:14px;bottom:14px;width:334px;overflow:auto;overscroll-behavior:contain;padding:18px;border:1px solid rgba(112,202,229,.25);border-radius:20px;background:var(--panel);backdrop-filter:blur(22px);box-shadow:0 22px 70px #0006;scrollbar-width:thin;scrollbar-color:#28536a transparent}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.panel-head h1{margin:0;color:#eafaff;font-size:19px;letter-spacing:2.4px;font-weight:900}.eyebrow{font-size:9px;letter-spacing:2px;color:var(--cyan);font-weight:800;margin-top:5px}.level-pill{border:1px solid #b78d4555;background:#9d72201c;color:#f0d18a;border-radius:20px;padding:6px 9px;font-size:10px;font-weight:800;white-space:nowrap}
+.section{display:flex;align-items:center;gap:9px;margin:21px 0 10px;color:#8ce9ff;font-size:10px;font-weight:900;letter-spacing:1.8px}.section:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#4bc8e455,transparent)}
+#builds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.build-card{position:relative;min-width:0;min-height:77px;padding:11px 10px;border:1px solid rgba(110,184,211,.2);border-radius:13px;background:linear-gradient(145deg,rgba(24,56,76,.88),rgba(9,29,44,.94));text-align:left;cursor:pointer;transition:transform .16s,border-color .16s,background .16s;overflow:hidden}.build-card:before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:transparent}.build-card:hover{border-color:#5acbe5;transform:translateY(-1px)}.build-card.active{border-color:#6be4ff;background:linear-gradient(145deg,#15516a,#10354a);box-shadow:0 0 0 1px #58d8f533,0 8px 22px #1bb8d51a}.build-card.active:before{background:var(--cyan)}.build-icon{font-size:18px;display:block;margin-bottom:5px}.build-name{display:block;font-size:11px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}.build-cost{display:block;margin-top:6px;color:#9eb8c7;font-size:9px;letter-spacing:.3px}.build-cost b{color:#e6d39e;font-weight:700}
+#actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.action{min-height:42px;border:1px solid var(--line);border-radius:11px;background:rgba(17,48,66,.85);font-size:11px;font-weight:800;text-align:left;padding:10px;cursor:pointer}.action.primary{border-color:#368eaa;background:linear-gradient(135deg,#12526c,#10374e)}.action:active,.build-card:active{transform:scale(.98)}
+#selectedInfo{padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(3,14,24,.55);font-size:11px;line-height:1.5;color:#b9cbd5;min-height:55px}#selectedInfo strong{color:#effaff}.status-line{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:10px;margin-top:10px}.status-line b{color:#d8eaf1}
+#hint{position:fixed;z-index:4;left:16px;bottom:16px;display:flex;gap:14px;align-items:center;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(5,18,30,.76);backdrop-filter:blur(14px);color:#c1d4de;font-size:10px;box-shadow:0 12px 32px #0003;pointer-events:none}.hint-item{display:flex;align-items:center;gap:6px;white-space:nowrap}.hint-key{display:inline-grid;place-items:center;min-width:20px;height:20px;border:1px solid #ffffff25;border-radius:6px;background:#ffffff0b;color:var(--cyan);font-weight:800}
+#toast{position:fixed;z-index:10;left:50%;bottom:82px;transform:translate(-50%,14px);opacity:0;pointer-events:none;padding:11px 16px;border:1px solid #5ccfe766;border-radius:12px;background:rgba(5,22,34,.95);box-shadow:0 12px 36px #0005;color:#eafaff;font-size:12px;font-weight:700;transition:opacity .2s,transform .2s;max-width:min(90vw,460px);text-align:center}#toast.show{opacity:1;transform:translate(-50%,0)}
+#menuToggle{display:none;position:fixed;z-index:8;right:14px;top:14px;border:1px solid var(--line);border-radius:11px;padding:10px 13px;background:#0a2335}
+#loading{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#123c50,#061521 65%);transition:opacity .4s}.loading-card{text-align:center}.loader-mark{width:54px;height:54px;margin:0 auto 18px;border:2px solid #ffffff18;border-top-color:var(--cyan);border-radius:50%;animation:spin 1s linear infinite}.loading-title{font-size:14px;font-weight:900;letter-spacing:3px}.loading-sub{margin-top:7px;color:var(--muted);font-size:10px;letter-spacing:1.5px}@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:900px){#topbar{right:14px;top:10px;left:10px;align-items:flex-start;flex-direction:column;gap:7px}.brand{padding:7px 10px}.brand-mark{width:27px;height:27px}.resource{min-width:70px;padding:7px 9px}.resource strong{font-size:14px}#panel{top:auto;left:10px;right:10px;bottom:10px;width:auto;max-height:42vh;padding:13px;border-radius:17px}.panel-head h1{font-size:16px}.section{margin:13px 0 8px}#builds{grid-template-columns:repeat(4,minmax(105px,1fr));overflow-x:auto;padding-bottom:3px}.build-card{min-height:66px;padding:8px}.build-icon{font-size:16px}.build-name{font-size:10px}#actions{grid-template-columns:repeat(3,minmax(0,1fr))}#hint{left:10px;bottom:calc(42vh + 18px);max-width:calc(100% - 20px);gap:8px;padding:8px 10px;font-size:9px}.hint-item:nth-child(3){display:none}}
+@media(max-width:520px){#topbar{right:10px}.brand-sub{display:none}.resource{min-width:61px}.resource label{font-size:8px}#panel{max-height:46vh}#builds{grid-template-columns:repeat(4,105px)}#hint{bottom:calc(46vh + 17px)}.hint-item:nth-child(2){display:none}}
 </style>
 </head>
 <body>
 <div id="game"></div>
-<div id="top">
- <div class="stat">CREDITS<b id="credits">500</b></div><div class="stat">ENERGIE<b id="energy">120</b></div><div class="stat">MATERIAL<b id="material">100</b></div><div class="stat">INSEL-STUFE<b id="level">1</b></div>
-</div>
-<button id="toggle">☰ MENÜ</button>
-<aside id="panel">
- <h1>PROJECT TITAN</h1><small>3D ISLAND COMMAND</small>
- <div class="section">INSEL BEBAUEN</div>
- <div id="builds">
-  <button data-type="hq">🏢 Kommandozentrale<span>Startgebäude · gratis</span></button>
-  <button data-type="power">⚡ Energiewerk<span>90 C · 35 M</span></button>
-  <button data-type="factory">🏭 Werkstatt<span>120 C · 50 M</span></button>
-  <button data-type="hangar">🚀 Hangar<span>160 C · 65 M</span></button>
-  <button data-type="tower">🛡️ Schutz-Turm<span>100 C · 45 M</span></button>
-  <button data-type="lab">🔬 Forschung<span>140 C · 55 M</span></button>
-  <button data-type="radar">📡 Radarstation<span>80 C · 30 M</span></button>
+<div id="loading"><div class="loading-card"><div class="loader-mark"></div><div class="loading-title">PROJECT TITAN</div><div class="loading-sub">ISLAND SYSTEMS INITIALIZING</div></div></div>
+<header id="topbar">
+ <div class="brand"><div class="brand-mark">T</div><div><div class="brand-name">PROJECT TITAN</div><div class="brand-sub">ISLAND COMMAND SYSTEM</div></div></div>
+ <div id="resources">
+  <div class="resource"><label>CREDITS</label><strong class="gold" id="credits">500</strong></div>
+  <div class="resource"><label>ENERGIE</label><strong class="cyan" id="energy">120</strong></div>
+  <div class="resource"><label>MATERIAL</label><strong class="green" id="material">100</strong></div>
  </div>
- <div class="section">KOMMANDO</div>
- <div id="actions"><button id="upgrade">⬆️ Upgrade</button><button id="mission">🎯 Mission</button><button id="defend">✨ Insel sichern</button></div>
- <div class="section">STATUS</div><div id="message">Willkommen auf deiner 3D-Insel! Wähle ein Gebäude und tippe auf eine freie Stelle.</div>
+</header>
+<button id="menuToggle">☰  BAUMENÜ</button>
+<aside id="panel">
+ <div class="panel-head"><div><h1>INSEL-KOMMANDO</h1><div class="eyebrow">TITAN OUTPOST · SEKTOR 01</div></div><div class="level-pill">STUFE <span id="level">1</span></div></div>
+ <div class="section">INFRASTRUKTUR ERRICHTEN</div>
+ <div id="builds">
+  <button class="build-card" data-type="power"><span class="build-icon">ϟ</span><span class="build-name">Energiewerk</span><span class="build-cost"><b>90 C</b> · 35 M</span></button>
+  <button class="build-card" data-type="factory"><span class="build-icon">▥</span><span class="build-name">Industrie-Werkstatt</span><span class="build-cost"><b>120 C</b> · 50 M</span></button>
+  <button class="build-card" data-type="hangar"><span class="build-icon">▰</span><span class="build-name">Hangar</span><span class="build-cost"><b>160 C</b> · 65 M</span></button>
+  <button class="build-card" data-type="tower"><span class="build-icon">⬡</span><span class="build-name">Sicherheits-Turm</span><span class="build-cost"><b>100 C</b> · 45 M</span></button>
+  <button class="build-card" data-type="lab"><span class="build-icon">⌬</span><span class="build-name">Forschungslabor</span><span class="build-cost"><b>140 C</b> · 55 M</span></button>
+  <button class="build-card" data-type="radar"><span class="build-icon">◉</span><span class="build-name">Radarstation</span><span class="build-cost"><b>80 C</b> · 30 M</span></button>
+ </div>
+ <div class="section">KOMMANDOZENTRALE</div>
+ <div id="actions"><button class="action primary" id="upgrade">↗  Insel-Upgrade</button><button class="action" id="mission">◎  Auftrag starten</button><button class="action" id="defend">⬡  Insel sichern</button><button class="action" id="save">▣  Spiel speichern</button></div>
+ <div class="section">SYSTEMSTATUS</div>
+ <div id="selectedInfo"><strong>Willkommen, Kommandant.</strong><br>Wähle ein Gebäude und tippe anschließend auf eine freie Baufläche der Insel.</div>
+ <div class="status-line"><span>Verteidigungswert</span><b id="defense">0</b></div>
+ <div class="status-line"><span>Gebäude errichtet</span><b id="buildingCount">1</b></div>
 </aside>
-<div id="hint">Ziehen: Insel drehen · Zwei Finger: Zoom · Gebäude wählen und auf die Insel tippen</div>
+<div id="hint"><span class="hint-item"><span class="hint-key">↔</span> Ziehen: Insel drehen</span><span class="hint-item"><span class="hint-key">＋</span> Zoomen: Mausrad / zwei Finger</span><span class="hint-item"><span class="hint-key">⌖</span> Gebäude wählen · Baufläche antippen</span></div>
+<div id="toast"></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const host=document.getElementById('game');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x061521);scene.fog=new THREE.Fog(0x061521,35,85);
-const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,150);camera.position.set(24,25,30);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;host.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xbdeaff,0x183323,2));
-const sun=new THREE.DirectionalLight(0xffedc4,3.2);sun.position.set(-15,28,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-30;sun.shadow.camera.right=30;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30;scene.add(sun);
-const water=new THREE.Mesh(new THREE.CircleGeometry(80,96),new THREE.MeshStandardMaterial({color:0x07354b,roughness:.35,metalness:.25}));water.rotation.x=-Math.PI/2;water.position.y=-1.9;scene.add(water);
+const $=id=>document.getElementById(id);
+const host=$('game'),scene=new THREE.Scene();
+scene.background=new THREE.Color(0x071522);scene.fog=new THREE.FogExp2(0x071522,.009);
+const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,220);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xbdeaff,0x263c32,2.1));
+const sun=new THREE.DirectionalLight(0xffe6bd,3.0);sun.position.set(-18,32,14);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-28;sun.shadow.camera.right=28;sun.shadow.camera.top=28;sun.shadow.camera.bottom=-28;sun.shadow.bias=-.0003;scene.add(sun);
+const fill=new THREE.DirectionalLight(0x3f9fca,.65);fill.position.set(18,12,-18);scene.add(fill);
+const waterMat=new THREE.MeshStandardMaterial({color:0x07384c,roughness:.27,metalness:.28});
+const water=new THREE.Mesh(new THREE.CircleGeometry(100,112),waterMat);water.rotation.x=-Math.PI/2;water.position.y=-2.7;scene.add(water);
+const waterRing=new THREE.Mesh(new THREE.TorusGeometry(24,.07,6,150),new THREE.MeshBasicMaterial({color:0x1c8ba4,transparent:true,opacity:.18}));waterRing.rotation.x=Math.PI/2;waterRing.position.y=-2.6;scene.add(waterRing);
 const island=new THREE.Group();scene.add(island);
-const landGeo=new THREE.SphereGeometry(15,96,64);landGeo.scale(1,.17,1);
-const pos=landGeo.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);const n=Math.sin(x*1.7+z*.8)*.10+Math.cos(z*1.3-x*.4)*.08;pos.setY(i,pos.getY(i)+n)}landGeo.computeVertexNormals();
-const land=new THREE.Mesh(landGeo,new THREE.MeshStandardMaterial({color:0x638d61,roughness:.94}));land.position.y=.35;land.receiveShadow=true;land.castShadow=true;island.add(land);
-const rim=new THREE.Mesh(new THREE.TorusGeometry(14.75,.48,12,120),new THREE.MeshStandardMaterial({color:0xd9c78b,roughness:.75}));rim.rotation.x=Math.PI/2;rim.position.y=-.12;island.add(rim);
-const beach=new THREE.Mesh(new THREE.TorusGeometry(14.15,.18,8,120),new THREE.MeshStandardMaterial({color:0x9ab879}));beach.rotation.x=Math.PI/2;beach.position.y=.95;island.add(beach);
-const roadMat=new THREE.MeshStandardMaterial({color:0xc2b58a,roughness:1});
-function road(x,z,sx,sz){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,.09,sz),roadMat);m.position.set(x,1.05,z);m.receiveShadow=true;island.add(m)}
-road(0,0,1.15,.12);road(0,0,.12,12);
-const grid=new THREE.GridHelper(19,13,0x9dc39a,0x9dc39a);grid.position.y=1.08;grid.material.transparent=true;grid.material.opacity=.17;island.add(grid);
-const trees=new THREE.Group();const trunkMat=new THREE.MeshStandardMaterial({color:0x59452e}),leafMat=new THREE.MeshStandardMaterial({color:0x214f3b,roughness:1});
-for(let i=0;i<34;i++){const a=i*2.399,r=10.4+(i%4)*.55,x=Math.cos(a)*r,z=Math.sin(a)*r;const g=new THREE.Group();const t=new THREE.Mesh(new THREE.CylinderGeometry(.10,.16,.65,7),trunkMat);t.position.y=1.25;g.add(t);const c=new THREE.Mesh(new THREE.IcosahedronGeometry(.48+(i%3)*.1,1),leafMat);c.position.y=1.75;c.scale.y=1.25;g.add(c);g.position.set(x,0,z);g.castShadow=true;trees.add(g)}island.add(trees);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshBasicMaterial({visible:false}));ground.rotation.x=-Math.PI/2;ground.position.y=1;scene.add(ground);
-const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let selected=null,credits=500,energy=120,material=100,level=1,defense=0;const buildings=[];
-const mats={dark:new THREE.MeshStandardMaterial({color:0x253d4a,metalness:.45,roughness:.45}),light:new THREE.MeshStandardMaterial({color:0x9fb8c1,metalness:.35,roughness:.4}),glow:new THREE.MeshStandardMaterial({color:0x26dfff,emissive:0x087d9a,emissiveIntensity:1.5}),roof:new THREE.MeshStandardMaterial({color:0x435f70,metalness:.4})};
-function building(type,x,z){
- const g=new THREE.Group();let w=type==='hq'?2.4: type==='hangar'?2.7:1.8,d=type==='hangar'?2.4:1.8,h=type==='hq'?2.6:1.5;
- const base=new THREE.Mesh(new THREE.BoxGeometry(w,.28,d),mats.dark);base.position.y=1.18;g.add(base);
- const body=new THREE.Mesh(new THREE.BoxGeometry(w*.82,h,d*.82),type==='tower'?mats.roof:mats.light);body.position.y=1.3+h/2;body.castShadow=true;g.add(body);
- const roof=new THREE.Mesh(new THREE.BoxGeometry(w*.92,.22,d*.92),mats.roof);roof.position.y=1.3+h+.08;g.add(roof);
- const stripe=new THREE.Mesh(new THREE.BoxGeometry(w*.48,.12,.07),mats.glow);stripe.position.set(0,1.3+h*.55,d*.42);g.add(stripe);
- if(type==='tower'){const mast=new THREE.Mesh(new THREE.CylinderGeometry(.08,.13,1.5,8),mats.dark);mast.position.y=3.0;g.add(mast);const ring=new THREE.Mesh(new THREE.TorusGeometry(.38,.07,8,20),mats.glow);ring.position.y=3.55;ring.rotation.x=Math.PI/2;g.add(ring)}
- if(type==='radar'){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,1.1,8),mats.dark);pole.position.y=2.7;g.add(pole);const dish=new THREE.Mesh(new THREE.SphereGeometry(.55,16,10,0,Math.PI*2,0,Math.PI/2),mats.glow);dish.position.y=3.3;dish.rotation.x=-.5;g.add(dish)}
- if(type==='hangar'){const door=new THREE.Mesh(new THREE.BoxGeometry(w*.62,1.0,.09),mats.dark);door.position.set(0,1.85,d*.415);g.add(door)}
- g.position.set(x,0,z);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});island.add(g);buildings.push({type,x,z,mesh:g});return g;
+function coastHeight(x,z){const r=Math.sqrt(x*x+z*z);return Math.max(0,Math.sqrt(Math.max(0,1-(r/15.3)*(r/15.3)))*2.65)}
+const terrainGeo=new THREE.SphereGeometry(15.3,96,64);terrainGeo.scale(1,.19,1);
+const pAttr=terrainGeo.attributes.position;
+for(let i=0;i<pAttr.count;i++){const x=pAttr.getX(i),z=pAttr.getZ(i),n=Math.sin(x*.72+z*.43)*.10+Math.cos(z*.91-x*.31)*.075;pAttr.setY(i,pAttr.getY(i)+n)}
+terrainGeo.computeVertexNormals();
+const land=new THREE.Mesh(terrainGeo,new THREE.MeshStandardMaterial({color:0x6d9870,roughness:.98}));land.position.y=.35;land.receiveShadow=true;land.castShadow=true;island.add(land);
+const cliffMat=new THREE.MeshStandardMaterial({color:0x526d69,roughness:1});
+const cliff=new THREE.Mesh(new THREE.CylinderGeometry(15.1,14.4,1.7,96,3,true),cliffMat);cliff.position.y=-.75;cliff.receiveShadow=true;cliff.castShadow=true;island.add(cliff);
+const rim=new THREE.Mesh(new THREE.TorusGeometry(14.85,.35,12,120),new THREE.MeshStandardMaterial({color:0xd9c38b,roughness:.8}));rim.rotation.x=Math.PI/2;rim.position.y=-.12;island.add(rim);
+const beach=new THREE.Mesh(new THREE.TorusGeometry(13.95,.18,8,120),new THREE.MeshStandardMaterial({color:0xa8bd83,roughness:1}));beach.rotation.x=Math.PI/2;beach.position.y=.96;island.add(beach);
+const pathMat=new THREE.MeshStandardMaterial({color:0x9b9b7c,roughness:1});
+function road(points,width){const curve=new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(v[0],1.02,v[1])));const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,64,width,6,false),pathMat);tube.receiveShadow=true;island.add(tube)}
+road([[-8,2],[-5,1],[-2,0],[1,-1],[5,-3],[7,-5]],.23);
+road([[-2,0],[-2,3],[-1,6],[1,8]],.16);
+const mats={
+ concrete:new THREE.MeshStandardMaterial({color:0x4c6672,metalness:.42,roughness:.5}),
+ wall:new THREE.MeshStandardMaterial({color:0xa9bbc0,metalness:.24,roughness:.43}),
+ glass:new THREE.MeshStandardMaterial({color:0x173d52,metalness:.62,roughness:.19,emissive:0x082b3a,emissiveIntensity:.3}),
+ cyan:new THREE.MeshStandardMaterial({color:0x38d9f3,emissive:0x087d99,emissiveIntensity:1.25,metalness:.35,roughness:.25}),
+ dark:new THREE.MeshStandardMaterial({color:0x1b2c37,metalness:.55,roughness:.4}),
+ roof:new THREE.MeshStandardMaterial({color:0x304b59,metalness:.5,roughness:.42}),
+ gold:new THREE.MeshStandardMaterial({color:0xd7b66c,metalness:.45,roughness:.4}),
+ leaf:new THREE.MeshStandardMaterial({color:0x24523b,roughness:1}),
+ trunk:new THREE.MeshStandardMaterial({color:0x55452f,roughness:1})
+};
+const nature=new THREE.Group();island.add(nature);
+for(let i=0;i<42;i++){const a=i*2.399,r=10.4+(i%5)*.48,x=Math.cos(a)*r,z=Math.sin(a)*r;const g=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.08,.14,.62,7),mats.trunk);trunk.position.y=1.12;g.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.42+(i%3)*.08,1),mats.leaf);crown.position.y=1.58;crown.scale.set(1,1.25,1);g.add(crown);g.position.set(x,0,z);g.traverse(o=>{if(o.isMesh)o.castShadow=true});nature.add(g)}
+// Small shoreline rocks and decorative beacons create scale and visual rhythm.
+for(let i=0;i<18;i++){const a=i*Math.PI*2/18,r=14.1;const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.23+(i%3)*.08,0),cliffMat);rock.position.set(Math.cos(a)*r,.95,Math.sin(a)*r);rock.scale.y=.7;rock.castShadow=true;island.add(rock)}
+function box(parent,w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function cylinder(parent,rt,rb,h,mat,x,y,z,segments=12){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),mat);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+function addWindowRow(g,w,h,z,count){for(let i=0;i<count;i++){const x=(i-(count-1)/2)*(w/(count+.3));box(g,.17,.3,.045,mats.cyan,x,h,z)}}
+function createBuilding(type,x,z){
+ const g=new THREE.Group(),pad=box(g,2.45,.22,2.15,mats.concrete,0,1.08,0);box(g,2.12,.08,1.82,mats.gold,0,1.22,0);
+ if(type==='hq'){
+  box(g,1.55,2.15,1.45,mats.glass,0,2.32,0);box(g,1.72,.16,1.62,mats.roof,0,3.48,0);
+  addWindowRow(g,1.45,2.5,.75,4);box(g,.38,.48,.07,mats.cyan,0,1.65,.76);
+  cylinder(g,.035,.035,.8,mats.cyan,0,4,.0,8);box(g,.5,.08,.5,mats.gold,0,3.95,0);
+ }else if(type==='power'){
+  box(g,1.6,1.15,1.45,mats.wall,0,1.9,0);box(g,1.75,.16,1.58,mats.roof,0,2.55,0);
+  for(let i=0;i<3;i++){cylinder(g,.24,.28,.8,mats.dark,-.48+i*.48,2.95,-.2,12);cylinder(g,.17,.17,.1,mats.cyan,-.48+i*.48,3.38,-.2,12)}
+  box(g,.16,.85,.16,mats.cyan,-.8,2.05,.78);
+ }else if(type==='factory'){
+  box(g,1.95,1.25,1.55,mats.wall,0,1.92,0);
+  for(let i=0;i<3;i++){const roof=box(g,.58,.18,1.72,mats.roof,-.62+i*.62,2.65,0);roof.rotation.z=(i%2?-.18:.18)}
+  for(let i=0;i<2;i++){cylinder(g,.13,.16,1.1,mats.dark,-.55+i*1.1,3.2,-.48,10);cylinder(g,.15,.15,.09,mats.cyan,-.55+i*1.1,3.78,-.48,10)}
+  addWindowRow(g,1.6,1.85,.79,4);
+ }else if(type==='hangar'){
+  box(g,2.0,1.25,1.75,mats.wall,0,1.92,0);box(g,2.12,.16,1.9,mats.roof,0,2.62,0);
+  box(g,1.3,.95,.08,mats.dark,0,1.75,.9);box(g,.08,.95,.1,mats.cyan,-.67,1.75,.96);box(g,.08,.95,.1,mats.cyan,.67,1.75,.96);
+  for(let i=0;i<4;i++)box(g,.08,1.28,.08,mats.concrete,-.9+i*.6,1.93,-.7);
+ }else if(type==='tower'){
+  box(g,1.05,2.55,1.05,mats.wall,0,2.55,0);box(g,1.22,.22,1.22,mats.roof,0,3.92,0);
+  cylinder(g,.08,.12,1.25,mats.dark,0,4.62,0,10);const ring=new THREE.Mesh(new THREE.TorusGeometry(.55,.075,8,24),mats.cyan);ring.position.y=4.75;ring.rotation.x=Math.PI/2;g.add(ring);
+  cylinder(g,.045,.045,.75,mats.cyan,0,5.25,0,8);
+ }else if(type==='lab'){
+  box(g,1.8,1.35,1.65,mats.glass,0,1.98,0);box(g,1.95,.14,1.8,mats.roof,0,2.72,0);
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(.65,20,12,0,Math.PI*2,0,Math.PI/2),mats.cyan);dome.position.y=2.8;g.add(dome);
+  addWindowRow(g,1.6,2.05,.84,4);
+ }else if(type==='radar'){
+  box(g,1.45,1.0,1.35,mats.wall,0,1.8,0);box(g,1.6,.15,1.5,mats.roof,0,2.38,0);
+  cylinder(g,.08,.12,1.25,mats.dark,0,3.08,0,10);
+  const dish=new THREE.Mesh(new THREE.SphereGeometry(.58,20,14,0,Math.PI*2,0,Math.PI/2),mats.cyan);dish.position.y=3.78;dish.rotation.x=-.48;g.add(dish);
+  cylinder(g,.035,.035,.55,mats.gold,0,4.15,0,8);
+ }
+ g.position.set(x,0,z);island.add(g);return g;
 }
-building('hq',6,-4);
-function updateUI(){creditsEl.textContent=Math.floor(credits);energyEl.textContent=Math.floor(energy);materialEl.textContent=Math.floor(material);levelEl.textContent=level}
-const creditsEl=document.getElementById('credits'),energyEl=document.getElementById('energy'),materialEl=document.getElementById('material'),levelEl=document.getElementById('level'),message=document.getElementById('message');
-function say(t){message.textContent=t}
-document.querySelectorAll('[data-type]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-type]').forEach(x=>x.classList.remove('active'));b.classList.add('active');selected=b.dataset.type;say('Gebäude ausgewählt. Tippe auf eine freie Stelle innerhalb der Insel.')}));
-function place(clientX,clientY){if(!selected)return;const r=renderer.domElement.getBoundingClientRect();pointer.x=(clientX-r.left)/r.width*2-1;pointer.y=-(clientY-r.top)/r.height*2+1;ray.setFromCamera(pointer,camera);const hit=ray.intersectObject(ground)[0];if(!hit)return;const p=hit.point;const x=p.x,z=p.z;if(x*x+z*z>155){say('Das ist außerhalb der Insel.');return}if(buildings.some(b=>Math.hypot(b.x-x,b.z-z)<2.2)){say('Hier steht bereits ein Gebäude.');return}
- const costs={power:[90,35],factory:[120,50],hangar:[160,65],tower:[100,45],lab:[140,55],radar:[80,30]};const c=costs[selected]||[0,0];if(credits<c[0]||material<c[1]){say('Nicht genug Credits oder Material.');return}credits-=c[0];material-=c[1];building(selected,x,z);const names={hq:'Kommandozentrale',power:'Energiewerk',factory:'Werkstatt',hangar:'Hangar',tower:'Schutz-Turm',lab:'Forschung',radar:'Radarstation'};if(selected==='tower')defense++;say(names[selected]+' wurde gebaut!');selected=null;document.querySelectorAll('[data-type]').forEach(x=>x.classList.remove('active'));updateUI()}
-let down=null,dragging=false,theta=Math.PI/4,phi=.85,radius=39,target=new THREE.Vector3(0,0,0),lastTouchDist=0;
-function cameraUpdate(){phi=Math.max(.35,Math.min(1.35,phi));radius=Math.max(22,Math.min(58,radius));camera.position.set(target.x+radius*Math.sin(phi)*Math.sin(theta),radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(target)}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshBasicMaterial({visible:false}));ground.rotation.x=-Math.PI/2;ground.position.y=1.02;scene.add(ground);
+const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
+let credits=500,energy=120,material=100,level=1,defense=0,selected=null,buildings=[],toastTimer=0;
+const costs={power:[90,35],factory:[120,50],hangar:[160,65],tower:[100,45],lab:[140,55],radar:[80,30]};
+const names={hq:'Kommandozentrale',power:'Energiewerk',factory:'Industrie-Werkstatt',hangar:'Hangar',tower:'Sicherheits-Turm',lab:'Forschungslabor',radar:'Radarstation'};
+function updateUI(){$('credits').textContent=Math.floor(credits);$('energy').textContent=Math.floor(energy);$('material').textContent=Math.floor(material);$('level').textContent=level;$('defense').textContent=defense;$('buildingCount').textContent=buildings.length+1}
+function notify(text){const t=$('toast');t.textContent=text;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2300)}
+function info(title,body){$('selectedInfo').innerHTML='<strong>'+title+'</strong><br>'+body}
+function clearSelection(){selected=null;document.querySelectorAll('.build-card').forEach(b=>b.classList.remove('active'))}
+function choose(type,button){clearSelection();selected=type;button.classList.add('active');info(names[type]+' ausgewählt','Tippe auf eine freie Stelle der Insel, um das Gebäude zu platzieren.');}
+document.querySelectorAll('[data-type]').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.type,b)));
+function placeAt(clientX,clientY){
+ if(!selected)return;
+ const rect=renderer.domElement.getBoundingClientRect();pointer.x=(clientX-rect.left)/rect.width*2-1;pointer.y=-(clientY-rect.top)/rect.height*2+1;ray.setFromCamera(pointer,camera);
+ const hit=ray.intersectObject(ground)[0];if(!hit)return;const x=hit.point.x,z=hit.point.z;
+ if(x*x+z*z>170){notify('Bauplatz liegt außerhalb der Insel.');return}
+ if(buildings.some(b=>Math.hypot(b.x-x,b.z-z)<2.45)){notify('Dieser Bauplatz ist bereits belegt.');return}
+ const cost=costs[selected];if(credits<cost[0]||material<cost[1]){notify('Nicht genügend Credits oder Material.');return}
+ credits-=cost[0];material-=cost[1];const mesh=createBuilding(selected,x,z);buildings.push({type:selected,x,z,mesh});
+ if(selected==='tower')defense+=2;if(selected==='radar')defense+=1;
+ info(names[selected]+' errichtet','Das Gebäude ist einsatzbereit. Wähle das nächste Bauprojekt.');notify(names[selected]+' erfolgreich errichtet.');clearSelection();updateUI();
+}
+createBuilding('hq',-5,-2);buildings.push({type:'hq',x:-5,z:-2});
+createBuilding('power',-1,-3);buildings.push({type:'power',x:-1,z:-3});
+createBuilding('hangar',3,-4);buildings.push({type:'hangar',x:3,z:-4});
+updateUI();
+let theta=.72,phi=.82,radius=37,target=new THREE.Vector3(0,0,0),down=null,dragging=false,lastTouch=0;
+function cameraUpdate(){phi=Math.max(.38,Math.min(1.32,phi));radius=Math.max(22,Math.min(57,radius));camera.position.set(target.x+radius*Math.sin(phi)*Math.sin(theta),radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(target)}
 cameraUpdate();
 renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,id:e.pointerId};dragging=false;renderer.domElement.setPointerCapture(e.pointerId)});
 renderer.domElement.addEventListener('pointermove',e=>{if(!down||down.id!==e.pointerId)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.abs(dx)+Math.abs(dy)>4)dragging=true;if(dragging){theta-=dx*.006;phi+=dy*.004;cameraUpdate()}down.x=e.clientX;down.y=e.clientY});
-renderer.domElement.addEventListener('pointerup',e=>{if(down&&down.id===e.pointerId&&!dragging)place(e.clientX,e.clientY);down=null});
+renderer.domElement.addEventListener('pointerup',e=>{if(down&&down.id===e.pointerId&&!dragging)placeAt(e.clientX,e.clientY);down=null});
 renderer.domElement.addEventListener('wheel',e=>{radius+=e.deltaY*.025;cameraUpdate()},{passive:true});
-let touchDistance=0;renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(touchDistance)radius+=(touchDistance-d)*.035;touchDistance=d;cameraUpdate()}},{passive:true});renderer.domElement.addEventListener('touchend',()=>touchDistance=0);
-document.getElementById('upgrade').onclick=()=>{if(credits<180||material<60){say('Für das Upgrade brauchst du 180 Credits und 60 Material.');return}credits-=180;material-=60;level++;say('Insel-Stufe '+level+' erreicht!');updateUI()};
-document.getElementById('mission').onclick=()=>{credits+=75;material+=18;say('Mission abgeschlossen! Du erhältst 75 Credits und 18 Material.');updateUI()};
-document.getElementById('defend').onclick=()=>{if(defense<1){say('Baue zuerst mindestens einen Schutz-Turm.');return}credits+=35;say('Deine Insel ist gesichert. Team-Bonus: 35 Credits!');updateUI()};
-setInterval(()=>{energy+=1;credits+=2;updateUI()},4000);
+renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(lastTouch)radius+=(lastTouch-d)*.035;lastTouch=d;cameraUpdate()}},{passive:true});
+renderer.domElement.addEventListener('touchend',()=>lastTouch=0);
+$('upgrade').onclick=()=>{if(credits<180||material<60){notify('Für das Upgrade brauchst du 180 Credits und 60 Material.');return}credits-=180;material-=60;level++;info('Insel-Ausbau Stufe '+level,'Dein Außenposten wurde weiterentwickelt.');notify('Insel-Ausbau abgeschlossen.');updateUI()};
+$('mission').onclick=()=>{credits+=75;material+=18;energy=Math.max(0,energy-10);info('Auftrag abgeschlossen','Versorgungsgüter wurden gesichert. Belohnung: 75 Credits und 18 Material.');notify('Auftrag erfolgreich: +75 Credits · +18 Material');updateUI()};
+$('defend').onclick=()=>{if(defense<1){notify('Errichte zuerst einen Sicherheits-Turm oder eine Radarstation.');return}credits+=35;info('Sicherheitsprotokoll aktiv','Die Inselabwehr wurde überprüft. Bereitschaftsbonus: 35 Credits.');notify('Inselstatus: gesichert · +35 Credits');updateUI()};
+$('save').onclick=()=>{try{localStorage.setItem('titan-save-v1',JSON.stringify({credits,energy,material,level,defense,buildings:buildings.map(b=>({type:b.type,x:b.x,z:b.z}))}));notify('Spielstand auf diesem Gerät gespeichert.')}catch(e){notify('Speichern ist in diesem Browser nicht verfügbar.')}};
+$('menuToggle').onclick=()=>$('panel').classList.toggle('open');
+setInterval(()=>{credits+=2;energy=Math.min(999,energy+1);updateUI()},4500);
+function animate(){requestAnimationFrame(animate);waterRing.rotation.z+=.0006;renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-function animate(){requestAnimationFrame(animate);renderer.render(scene,camera)}animate();updateUI();
+setTimeout(()=>{$('loading').style.opacity='0';setTimeout(()=>$('loading').remove(),450)},350);
 </script>
 </body></html>
